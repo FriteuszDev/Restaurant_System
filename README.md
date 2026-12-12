@@ -342,4 +342,8 @@ Restaurant System is a browser-based restaurant app with three panels: **Floor**
 
 ## Licencja / License
 
-<img src="client/images/FriteuszDEV_logo.png" height="20" style="vertical-align: middle;" /> Projekt do portfolio. / Portfolio project.
+<img src="client/images/FriteuszDEV_logo.png" height="20" style="vertical-align: middle;" /> Projekt do portfolio. Copyright © 2026 FriteuszDEV. Wszelkie prawa zastrzeżone. / Portfolio project. Copyright © 2026 FriteuszDEV. All rights reserved.
+
+Kod można przeglądać i uruchomić lokalnie wyłącznie w celu oceny umiejętności autora. Kopiowanie, modyfikowanie, udostępnianie do pobrania, sprzedaż, użycie komercyjne oraz przedstawianie projektu jako własnego są zabronione bez zgody autora wyrażonej na piśmie lub e-mailem. Pełna treść licencji znajduje się w pliku [LICENSE.md](LICENSE.md). Kontakt w sprawie zgody: friteuszdev@gmail.com.
+
+The code may be viewed and run locally solely to evaluate the author's skills. Copying, modifying, making available for download, selling, commercial use and presenting the project as one's own are prohibited without the author's permission given in writing or by e-mail. The full license text is in [LICENSE.md](LICENSE.md). To request permission, contact friteuszdev@gmail.com.
