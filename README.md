@@ -71,7 +71,7 @@ Logowanie jest proste: wybierasz siebie z listy pracowników i wpisujesz hasło.
 - **Przenoszenie pozycji** między rachunkami, także części (np. 1 z 3 piw albo na nowy rachunek).
 - Menu podzielone na kategorie, z wyszukiwarką i zdjęciami dań. Kliknięcie dania dodaje je do koszyka.
 - W koszyku: ilość, **uwaga dla kuchni** przy każdej pozycji, suma. Wysłanie zamówienia otwiera rachunek automatycznie.
-- Uwagę można wpisać albo wybrać dotknięciem z gotowych: *Bez cebuli*, *Bez glutenu*, *Bez laktozy*, *Ostre*, *Łagodne*, *Sos osobno*, *Na wynos*, *Dla dziecka*. Ponowne dotknięcie usuwa ją z uwagi, a ✕ czyści całą.
+- Uwagę zawsze wpisuje się samemu, bez podpowiedzi. Przycisk ✕ czyści całą uwagę.
 - Na rachunku widać status każdej pozycji: *Nowe*, *W kuchni* (z imieniem kucharza), *Gotowe*, *Wydane*.
 - *Podsumuj* zamyka rachunek do zapłaty, *Domów* otwiera go z powrotem, *Zapłacono* zamyka go na stałe, *Anuluj* usuwa bez płatności.
 - Po opłaceniu ostatniego rachunku stolik zwalnia się sam.
@@ -140,13 +140,13 @@ Kształt budynku, pomieszczenia i stoliki ustawia się w trzech krokach, bez zna
 
 ### Tablet i ekran dotykowy
 
-Całą aplikację da się obsłużyć palcem, bez myszy i klawiatury. Klawiatura ekranowa jest potrzebna tylko do wpisania hasła, nazw i danych gościa.
+Całą aplikację da się obsłużyć palcem, bez myszy i klawiatury. Klawiatura ekranowa jest potrzebna tylko do wpisania hasła, nazw, danych gościa i uwag do zamówienia.
 
 - Na ekranie dotykowym przyciski, pola i przełączniki są większe, a pola tekstowe mają 16 px, więc iPad nie powiększa strony przy wpisywaniu.
 - Wszystko, co na komputerze pojawia się po najechaniu myszą (np. „Przenieś” przy pozycji rachunku, „Zmień zdjęcie”), na tablecie jest widoczne cały czas.
 - Pola wyszukiwania mają przycisk ✕ do wyczyszczenia.
 - Projektant sali: przesuwanie widoku dwoma palcami lub narzędziem *Przesuń widok*, przybliżanie gestem rozsunięcia palców, większy uchwyt zmiany rozmiaru, strzałki zamiast klawiszy, *Usuń*, *Obróć* i *Duplikuj* jako przyciski. Wskazówki w projektancie same podmieniają skróty klawiszowe na gesty.
-- W koszyku *Dodaj uwagę* nie otwiera od razu klawiatury, tylko pokazuje gotowe uwagi do wybrania.
+- W koszyku *Dodaj uwagę* od razu otwiera klawiaturę ekranową. Uwagę wpisuje się samemu, bez podpowiedzi.
 - Usuwanie pozycji z koszyka: przycisk z koszem przy ilości 1, *Wyczyść* dla całego koszyka.
 
 ---
@@ -256,7 +256,7 @@ Restaurant System is a browser-based restaurant app with three panels: **Floor**
 - Tables shown as a grid or as a drawn floor plan, colour-coded by status: free, **waiting for an order** (seated, nothing sent to the kitchen yet; pulses after 10 min), ordered (in kitchen / served), dish ready, waiting for payment, reserved.
 - Clicking a table opens a small menu next to it: seat guests, free the table, reserve, add an order.
 - Several bills per table, each with its own name. Items (or part of an item) can be moved between bills.
-- Menu with categories, search and photos; notes for the kitchen per item, typed or picked from one-tap presets.
+- Menu with categories, search and photos; notes for the kitchen per item (always typed by hand, no suggestions).
 - Pickup list of ready dishes and bills waiting for payment; sound notification when a dish is ready.
 - Payment history with filters.
 

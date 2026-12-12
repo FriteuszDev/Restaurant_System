@@ -412,20 +412,7 @@
 .cl-note-input { min-height: 34px; padding: 6px 10px; font-size: .84rem; }
 .cl-note-line { display: flex; align-items: center; gap: 4px; }
 .cl-note-line .input { flex: 1; min-width: 0; }
-.note-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.note-chip {
-    padding: 5px 11px;
-    border-radius: 999px;
-    border: var(--border-w) solid var(--line-strong);
-    background: var(--surface);
-    color: var(--text-2);
-    font-size: .78rem; font-weight: 600;
-    transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
-}
-.note-chip:hover { border-color: var(--accent-line); color: var(--text); }
-.note-chip.is-on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 @media (pointer: coarse) {
-    .note-chip { padding: 9px 14px; font-size: .84rem; }
     .cl-note-input { min-height: 42px; }
 }
 

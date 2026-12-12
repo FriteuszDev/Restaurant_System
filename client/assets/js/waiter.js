@@ -49,8 +49,6 @@
     const kitchenFor = (tableId) => S.items.filter((i) => i.table_id === tableId && (i.item_status === 'new' || i.item_status === 'claimed'));
     const dish = (id) => S.menu.dishes.find((d) => d.dish_id === id) || null;
 
-    const TOUCH = window.matchMedia('(pointer: coarse)').matches;
-    const QUICK_NOTES = ['Bez cebuli', 'Bez glutenu', 'Bez laktozy', 'Ostre', 'Łagodne', 'Sos osobno', 'Na wynos', 'Dla dziecka'];
     const minsUntil = (s) => Math.round((UI.parseDate(s) - UI.serverNow()) / 60000);
     const hhmm = (s) => String(s).slice(11, 16);
 
@@ -974,40 +972,18 @@
             type: 'text', value: l.note, maxLength: 255, placeholder: 'Uwaga dla kuchni, np. bez cebuli',
             oninput: (e) => { l.note = e.target.value; },
         }), 255);
-        // Szybkie uwagi - dotknięcie dopisuje / usuwa tekst, bez klawiatury.
-        const parts = () => noteInput.value.split(',').map((x) => x.trim()).filter(Boolean);
-        const chipBox = h('div.note-chips');
-        const paintChips = () => {
-            const have = parts().map((x) => x.toLowerCase());
-            [...chipBox.children].forEach((c) => c.classList.toggle('is-on', have.includes(c.dataset.v.toLowerCase())));
-        };
-        QUICK_NOTES.forEach((txt) => chipBox.appendChild(h('button.note-chip', {
-            type: 'button', 'data-v': txt,
-            onclick: () => {
-                let p = parts();
-                const i = p.findIndex((x) => x.toLowerCase() === txt.toLowerCase());
-                if (i >= 0) p.splice(i, 1); else p.push(txt);
-                noteInput.value = p.join(', ').slice(0, 255);
-                l.note = noteInput.value;
-                paintChips();
-            },
-        }, txt)));
-        noteInput.addEventListener('input', paintChips);
         const clearNote = h('button.icon-btn.icon-btn-sm', {
             type: 'button', title: 'Usuń uwagę', 'aria-label': 'Usuń uwagę',
-            onclick: () => { noteInput.value = ''; l.note = ''; l._noteOpen = false; noteRow.hidden = true; noteBtn.hidden = false; paintChips(); },
+            onclick: () => { noteInput.value = ''; l.note = ''; l._noteOpen = false; noteRow.hidden = true; noteBtn.hidden = false; },
         }, icon('xmark'));
         const noteRow = h('div.cl-note', { hidden: !l.note && !l._noteOpen },
-            h('div.cl-note-line', noteInput, clearNote),
-            chipBox
+            h('div.cl-note-line', noteInput, clearNote)
         );
-        paintChips();
 
         const noteBtn = h('button.cl-note-btn', {
             type: 'button',
             class: l.note ? 'has-note' : '',
-            // na tablecie nie wywołujemy od razu klawiatury - najpierw szybkie uwagi
-            onclick: () => { l._noteOpen = true; noteRow.hidden = false; noteBtn.hidden = true; if (!TOUCH) noteInput.focus(); },
+            onclick: () => { l._noteOpen = true; noteRow.hidden = false; noteBtn.hidden = true; noteInput.focus(); },
             hidden: !!l.note || l._noteOpen,
         }, icon('comment'), ' Dodaj uwagę');
 

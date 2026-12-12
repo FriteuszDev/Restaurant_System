@@ -1,0 +1,12 @@
+# Pliki pomocnicze nie są endpointami - nie serwuj ich bezpośrednio.
+<FilesMatch "^(db|auth|themes|upload|grade_common|layout|validate)\.php$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+Options -Indexes
