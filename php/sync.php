@@ -11,6 +11,7 @@ json_out([
     'success' => true,
     'versions' => sync_versions(),
     'theme' => current_theme(),
+    'lang' => current_language(),
     'perm' => permission_fingerprint($employee),
     'restaurant' => restaurant_name(),
     'logo' => get_logo_path(),

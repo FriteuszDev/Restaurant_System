@@ -35,6 +35,15 @@ switch ($key) {
         }
         break;
 
+    case 'language':
+        if (empty($me['manage_settings'])) {
+            json_fail('Brak uprawnień.', 403);
+        }
+        if (!language_exists($value)) {
+            json_fail('Nieznany język.');
+        }
+        break;
+
     default:
         json_fail('Nieznane ustawienie.');
 }

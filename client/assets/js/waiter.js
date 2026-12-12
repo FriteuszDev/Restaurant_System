@@ -74,20 +74,20 @@
             const nb = nextBooked(tableId);
             if (nb) {
                 const m = minsUntil(nb.starts_at);
-                if (m <= S.lead) return { key: 'arriving', label: m > 0 ? 'Rezerwacja za ' + m + ' min' : 'Goście z rezerwacji', cls: 'st-reserved st-arriving', res: nb };
-                if (m <= 120) return { key: 'reserved', label: 'Rezerwacja ' + hhmm(nb.starts_at), cls: 'st-reserved', res: nb };
-                return { key: 'free', label: 'Wolny', cls: '', later: nb };
+                if (m <= S.lead) return { key: 'arriving', label: m > 0 ? _t('Rezerwacja za {0} min', [m]) : _t('Goście z rezerwacji'), cls: 'st-reserved st-arriving', res: nb };
+                if (m <= 120) return { key: 'reserved', label: _t('Rezerwacja {0}', [hhmm(nb.starts_at)]), cls: 'st-reserved', res: nb };
+                return { key: 'free', label: _t('Wolny'), cls: '', later: nb };
             }
-            return { key: 'free', label: 'Wolny', cls: '' };
+            return { key: 'free', label: _t('Wolny'), cls: '' };
         }
         const ready = readyFor(tableId).reduce((a, i) => a + i.quantity, 0);
-        if (ready) return { key: 'ready', label: 'Do wydania', cls: 'st-ready', ready };
-        if (ss.some((s) => s.status === 'to_pay')) return { key: 'topay', label: 'Do zapłaty', cls: 'st-topay' };
+        if (ready) return { key: 'ready', label: _t('Do wydania'), cls: 'st-ready', ready };
+        if (ss.some((s) => s.status === 'to_pay')) return { key: 'topay', label: _t('Do zapłaty'), cls: 'st-topay' };
         // Goście siedzą, ale nikt jeszcze nic nie wysłał do kuchni.
         if (!ss.some((s) => Number(s.lines) > 0)) return waitingState(tableId);
         return kitchenFor(tableId).length
-            ? { key: 'occupied', label: 'W kuchni', cls: 'st-occupied' }
-            : { key: 'occupied', label: 'Obsłużony', cls: 'st-occupied' };
+            ? { key: 'occupied', label: _t('W kuchni'), cls: 'st-occupied' }
+            : { key: 'occupied', label: _t('Obsłużony'), cls: 'st-occupied' };
     }
 
     /** Stolik zajęty, zamówienie jeszcze nie przyjęte. Po 10 min stolik zaczyna się wyróżniać. */
@@ -98,7 +98,7 @@
         const long = mins >= WAIT_ALERT_MIN;
         return {
             key: 'waiting',
-            label: seatedReservation(tableId) ? 'Czeka na zamówienie · rez.' : 'Czeka na zamówienie',
+            label: seatedReservation(tableId) ? _t('Czeka na zamówienie · rez.') : _t('Czeka na zamówienie'),
             cls: 'st-waiting' + (long ? ' st-wait-long' : ''),
             long,
         };
@@ -115,8 +115,11 @@
     const isBusyNow = (tableId) => sessionsFor(tableId).length > 0 || !!S.occupied[tableId];
 
     function billName(bill, index) {
-        return bill.bill_label || 'Rachunek ' + (index + 1);
+        return bill.bill_label || _t('Rachunek {0}', [index + 1]);
     }
+
+    // Nie przeładowuj strony (np. po zmianie języka), gdy w koszyku są niewysłane pozycje.
+    window.RS_busy = () => Object.values(S.carts).some((lines) => lines && lines.length);
 
     function cartKey() {
         return S.tableId + ':' + (S.activeBill || 'new');
@@ -145,7 +148,7 @@
         renderViewSwitch();
         renderFloor(true);
         if (S.tableId && !findTable(S.tableId)) {
-            toast('Ten stolik został usunięty z planu sali.', 'info');
+            toast(_t('Ten stolik został usunięty z planu sali.'), 'info');
             closeTable();
         }
     }
@@ -195,7 +198,7 @@
             const names = list.map((i) => i.dish_name + (i.quantity > 1 ? ' ×' + i.quantity : '')).join(', ');
             toast('', 'ready', {
                 duration: 6500,
-                html: h('span', h('b', 'Stolik ' + (t ? t.table_number : '?') + ' — gotowe: '), names),
+                html: h('span', h('b', _t('Stolik {0} — gotowe: ', [t ? t.table_number : '?'])), names),
             });
         });
         chime();
@@ -207,7 +210,7 @@
         try {
             res = await api.get('get_table_view.php', { table_id: S.tableId });
         } catch (e) {
-            if (e.status === 404) { toast('Ten stolik już nie istnieje.', 'error'); closeTable(); }
+            if (e.status === 404) { toast(_t('Ten stolik już nie istnieje.'), 'error'); closeTable(); }
             return;
         }
         if (res.table.table_id !== S.tableId) return; // w międzyczasie otwarto inny stolik
@@ -273,8 +276,8 @@
             body.textContent = '';
             body.appendChild(h('div.empty',
                 h('div.empty-icon', icon('chair')),
-                h('h3', 'Brak stolików'),
-                h('p', 'Kierownik może dodać sale i stoliki w Konfiguracji → Sala i stoliki.')
+                h('h3', _t('Brak stolików')),
+                h('p', _t('Kierownik może dodać sale i stoliki w Konfiguracji → Sala i stoliki.'))
             ));
             return;
         }
@@ -316,13 +319,13 @@
     function decoratePlanTable(t) {
         const st = tableState(t.table_id);
         const ss = sessionsFor(t.table_id);
-        let sub = t.chairs + ' os.';
-        if (st.key === 'ready') sub = 'gotowe ' + st.ready;
-        else if (st.key === 'topay') sub = 'do zapłaty';
+        let sub = _t('{0} os.', [t.chairs]);
+        if (st.key === 'ready') sub = _t('gotowe {0}', [st.ready]);
+        else if (st.key === 'topay') sub = _t('do zapłaty');
         else if (st.key === 'occupied') sub = ago(oldestOpen(t.table_id));
-        else if (st.key === 'waiting') sub = (t.w >= 3 && !(t.rot % 90) ? 'czeka ' : '') + ago(oldestOpen(t.table_id)); // na małym/obróconym stoliku sam czas
-        else if (st.res) sub = 'rez. ' + hhmm(st.res.starts_at);
-        else if (st.later) sub = t.chairs + ' os. · ' + hhmm(st.later.starts_at);
+        else if (st.key === 'waiting') sub = (t.w >= 3 && !(t.rot % 90) ? _t('czeka ') : '') + ago(oldestOpen(t.table_id)); // na małym/obróconym stoliku sam czas
+        else if (st.res) sub = _t('rez. {0}', [hhmm(st.res.starts_at)]);
+        else if (st.later) sub = _t('{0} os. · {1}', [t.chairs, hhmm(st.later.starts_at)]);
         return {
             cls: st.cls + (S.tableId === t.table_id ? ' is-current' : ''),
             sub,
@@ -344,8 +347,8 @@
             grid.textContent = '';
             grid.appendChild(h('div.empty',
                 h('div.empty-icon', icon('chair')),
-                h('h3', 'Na tym piętrze nie ma stolików'),
-                h('p', 'Dodaj je w Konfiguracji → Sala i stoliki.')
+                h('h3', _t('Na tym piętrze nie ma stolików')),
+                h('p', _t('Dodaj je w Konfiguracji → Sala i stoliki.'))
             ));
             return;
         }
@@ -394,7 +397,7 @@
         },
             h('div.tc-top',
                 h('span.tc-num', String(t.table_number)),
-                ss.length > 1 ? h('span.tc-bills', { title: 'Liczba rachunków' }, icon('receipt'), String(ss.length)) : null
+                ss.length > 1 ? h('span.tc-bills', { title: _t('Liczba rachunków') }, icon('receipt'), String(ss.length)) : null
             ),
             h('div.tc-status', h('span.dot'), st.label + (st.ready ? ' · ' + st.ready : '')),
             (st.res || st.later) ? h('div.tc-res', icon('calendar-days'), ' ' + hhmm((st.res || st.later).starts_at) + ' · ' + (st.res || st.later).guest_last + ' (' + (st.res || st.later).guests + ')') : null,
@@ -421,7 +424,7 @@
         $('#btn-pass').classList.toggle('has-items', ready.length > 0);
 
         if (!ready.length) {
-            readyList.appendChild(h('p.pass-empty', 'Nic nie czeka na wydanie.'));
+            readyList.appendChild(h('p.pass-empty', _t('Nic nie czeka na wydanie.')));
         } else {
             const groups = new Map();
             ready.forEach((i) => {
@@ -440,7 +443,7 @@
                 list.forEach((i) => {
                     box.appendChild(h('div.pass-item',
                         h('span.pi-name', h('b', i.quantity + '×'), ' ' + i.dish_name),
-                        h('button.btn.btn-ok.btn-sm', { type: 'button', onclick: (e) => serve(i.item_id, e.currentTarget) }, icon('check'), 'Wydaj')
+                        h('button.btn.btn-ok.btn-sm', { type: 'button', onclick: (e) => serve(i.item_id, e.currentTarget) }, icon('check'), _t('Wydaj'))
                     ));
                 });
                 readyList.appendChild(box);
@@ -452,7 +455,7 @@
         topayList.textContent = '';
         $('#topay-total').textContent = String(topay.length);
         if (!topay.length) {
-            topayList.appendChild(h('p.pass-empty', 'Brak rachunków do zapłaty.'));
+            topayList.appendChild(h('p.pass-empty', _t('Brak rachunków do zapłaty.')));
         } else {
             topay.forEach((s) => {
                 const t = findTable(s.table_id);
@@ -472,7 +475,7 @@
         const kitchen = S.items.filter((i) => i.item_status !== 'ready').reduce((a, i) => a + i.quantity, 0);
         const stats = $('#pass-stats');
         stats.textContent = '';
-        [['Zajęte stoliki', busyTables + ' / ' + allTables().length], ['Czekają na zamówienie', String(waitingTables)], ['Otwarte rachunki', String(open)], ['W kuchni', String(kitchen)]]
+        [[_t('Zajęte stoliki'), busyTables + ' / ' + allTables().length], [_t('Czekają na zamówienie'), String(waitingTables)], [_t('Otwarte rachunki'), String(open)], [_t('W kuchni'), String(kitchen)]]
             .forEach(([k, v]) => stats.appendChild(h('div.stat', h('span', k), h('b.num', v))));
     }
 
@@ -480,7 +483,7 @@
         if (btn) btn.disabled = true;
         try {
             await act('serve_item.php', { item_id: itemId }, { quiet: true });
-            toast('Wydano.', 'ok', { duration: 1800 });
+            toast(_t('Wydano.'), 'ok', { duration: 1800 });
         } catch (e) {
             if (btn) btn.disabled = false;
         }
@@ -493,7 +496,7 @@
     function openTableMenu(tableId, el) {
         if (S.pop && S.pop.tableId === tableId) { closePop(); return; }
         closePop();
-        S.pop = { tableId, el, box: h('div.tpop', { role: 'dialog', 'aria-label': 'Stolik' }) };
+        S.pop = { tableId, el, box: h('div.tpop', { role: 'dialog', 'aria-label': _t('Stolik') }) };
         document.body.appendChild(S.pop.box);
         renderPop();
         requestAnimationFrame(() => { const b = S.pop && S.pop.box.querySelector('.btn'); if (b) b.focus(); });
@@ -549,9 +552,9 @@
 
         box.appendChild(h('div.tp-head',
             h('span.pt-num', String(t.table_number)),
-            h('div.tp-title', h('b', 'Stolik ' + t.table_number), h('span.faint', t.floor_name + ' · ' + t.chairs + ' ' + plural(t.chairs, 'miejsce', 'miejsca', 'miejsc'))),
-            h('span.badge.' + ({ free: 'x', waiting: 'badge-wait', occupied: 'badge-info', ready: 'badge-ok', topay: 'badge-warn', reserved: 'badge-accent', arriving: 'badge-accent' }[st.key] || 'x'), st.key === 'waiting' ? 'Czeka' : st.label),
-            h('button.icon-btn.icon-btn-sm', { type: 'button', 'aria-label': 'Zamknij', onclick: closePop }, icon('xmark'))
+            h('div.tp-title', h('b', _t('Stolik {0}', [t.table_number])), h('span.faint', t.floor_name + ' · ' + t.chairs + ' ' + plural(t.chairs, 'miejsce', 'miejsca', 'miejsc'))),
+            h('span.badge.' + ({ free: 'x', waiting: 'badge-wait', occupied: 'badge-info', ready: 'badge-ok', topay: 'badge-warn', reserved: 'badge-accent', arriving: 'badge-accent' }[st.key] || 'x'), st.key === 'waiting' ? _t('Czeka') : st.label),
+            h('button.icon-btn.icon-btn-sm', { type: 'button', 'aria-label': _t('Zamknij'), onclick: closePop }, icon('xmark'))
         ));
 
         // Rezerwacja (trwająca przy stoliku albo najbliższa)
@@ -567,9 +570,9 @@
                     h('button.btn.btn-sm' + (minsToRes <= S.lead ? '.btn-primary' : ''), {
                         type: 'button',
                         onclick: () => seat(tid, showRes.reservation_id),
-                        title: minsToRes > S.lead ? 'Goście z rezerwacji przyszli wcześniej' : '',
-                    }, icon('chair'), minsToRes > S.lead ? 'Przyszli wcześniej — usadź' : 'Goście przyszli — usadź'),
-                    h('button.btn.btn-sm.btn-ghost', { type: 'button', onclick: () => { closePop(); Reservations.openDetails(Object.assign({ table_number: t.table_number, floor_name: t.floor_name }, showRes)); } }, 'Szczegóły')
+                        title: minsToRes > S.lead ? _t('Goście z rezerwacji przyszli wcześniej') : '',
+                    }, icon('chair'), minsToRes > S.lead ? _t('Przyszli wcześniej — usadź') : _t('Goście przyszli — usadź')),
+                    h('button.btn.btn-sm.btn-ghost', { type: 'button', onclick: () => { closePop(); Reservations.openDetails(Object.assign({ table_number: t.table_number, floor_name: t.floor_name }, showRes)); } }, _t('Szczegóły'))
                 ) : null
             ));
         }
@@ -577,29 +580,29 @@
         const acts = h('div.tp-acts');
         if (occupied) {
             acts.appendChild(h('button.btn.btn-primary.btn-block', { type: 'button', onclick: () => { closePop(); openTable(tid); } },
-                icon(ss.length ? 'receipt' : 'utensils'), ss.length ? 'Rachunki i zamówienia' + (ss.length > 1 ? ' (' + ss.length + ')' : '') : 'Dodaj zamówienie'));
+                icon(ss.length ? 'receipt' : 'utensils'), ss.length ? _t('Rachunki i zamówienia{0}', [ss.length > 1 ? ' (' + ss.length + ')' : '']) : _t('Dodaj zamówienie')));
             acts.appendChild(h('button.btn.btn-block', {
                 type: 'button', disabled: hasItems,
-                title: hasItems ? 'Najpierw opłać albo anuluj rachunki' : '',
+                title: hasItems ? _t('Najpierw opłać albo anuluj rachunki') : '',
                 onclick: () => release(tid),
-            }, icon('broom'), 'Zwolnij stolik'));
-            if (hasItems) acts.appendChild(h('p.tp-hint', 'Stolik zwolni się sam po opłaceniu ostatniego rachunku.'));
+            }, icon('broom'), _t('Zwolnij stolik')));
+            if (hasItems) acts.appendChild(h('p.tp-hint', _t('Stolik zwolni się sam po opłaceniu ostatniego rachunku.')));
         } else {
             const canOrder = nb && minsToRes <= S.lead;
             if (canOrder) {
-                acts.appendChild(h('button.btn.btn-primary.btn-block', { type: 'button', onclick: () => { closePop(); openTable(tid); } }, icon('utensils'), 'Dodaj zamówienie'));
+                acts.appendChild(h('button.btn.btn-primary.btn-block', { type: 'button', onclick: () => { closePop(); openTable(tid); } }, icon('utensils'), _t('Dodaj zamówienie')));
             } else {
-                acts.appendChild(h('button.btn.btn-primary.btn-block', { type: 'button', onclick: () => seat(tid, 0) }, icon('chair'), 'Zajmij stolik'));
+                acts.appendChild(h('button.btn.btn-primary.btn-block', { type: 'button', onclick: () => seat(tid, 0) }, icon('chair'), _t('Zajmij stolik')));
                 if (nb && minsToRes <= 180) {
-                    acts.appendChild(h('p.tp-hint.is-warn', icon('triangle-exclamation'), ' O ' + hhmm(nb.starts_at) + ' stolik jest zarezerwowany (' + nb.guests + ' os.).'));
+                    acts.appendChild(h('p.tp-hint.is-warn', icon('triangle-exclamation'), _t(' O {0} stolik jest zarezerwowany ({1} os.).', [hhmm(nb.starts_at), nb.guests])));
                 }
             }
         }
-        acts.appendChild(h('button.btn.btn-block' + (occupied ? '.btn-ghost' : ''), { type: 'button', onclick: () => { closePop(); Reservations.openForm({ table_id: tid, guests: Math.min(t.chairs, 2) }); } }, icon('calendar-plus'), 'Zarezerwuj'));
+        acts.appendChild(h('button.btn.btn-block' + (occupied ? '.btn-ghost' : ''), { type: 'button', onclick: () => { closePop(); Reservations.openForm({ table_id: tid, guests: Math.min(t.chairs, 2) }); } }, icon('calendar-plus'), _t('Zarezerwuj')));
         box.appendChild(acts);
 
         box.appendChild(h('button.tp-foot', { type: 'button', onclick: () => { closePop(); openReservations({ tableId: tid }); } },
-            icon('calendar-days'), todays.length ? 'Dziś ' + todays.length + ' ' + plural(todays.length, 'rezerwacja', 'rezerwacje', 'rezerwacji') + ' na tym stoliku' : 'Rezerwacje tego stolika', icon('chevron-right')));
+            icon('calendar-days'), todays.length ? _t('Dziś {0} {1} na tym stoliku', [todays.length, plural(todays.length, 'rezerwacja', 'rezerwacje', 'rezerwacji')]) : _t('Rezerwacje tego stolika'), icon('chevron-right')));
 
         placePop();
     }
@@ -614,9 +617,9 @@
     async function release(tableId) {
         const ss = sessionsFor(tableId);
         const t = findTable(tableId);
-        const ok = await confirm('Zwolnić stolik ' + (t ? t.table_number : '') + '?',
-            ss.length ? 'Na stoliku są puste rachunki — zostaną usunięte. Stolik będzie oznaczony jako wolny.' : 'Stolik będzie oznaczony jako wolny dla wszystkich kelnerów.',
-            { ok: 'Zwolnij stolik' });
+        const ok = await confirm(_t('Zwolnić stolik {0}?', [t ? t.table_number : '']),
+            ss.length ? _t('Na stoliku są puste rachunki — zostaną usunięte. Stolik będzie oznaczony jako wolny.') : _t('Stolik będzie oznaczony jako wolny dla wszystkich kelnerów.'),
+            { ok: _t('Zwolnij stolik') });
         if (!ok) return;
         try {
             await act('release_table.php', { table_id: tableId });
@@ -662,11 +665,11 @@
         S.bills = [];
         S.table = null;
         const t = findTable(tableId);
-        $('#t-title').textContent = 'Stolik ' + (t ? t.table_number : '');
+        $('#t-title').textContent = _t('Stolik {0}', [t ? t.table_number : '']);
         $('#t-meta').textContent = t ? t.floor_name + ' · ' + t.chairs + ' ' + plural(t.chairs, 'miejsce', 'miejsca', 'miejsc') : '';
         $('#bill-tabs').textContent = '';
         $('#ticket').textContent = '';
-        $('#ticket').appendChild(h('div.loading-row', icon('circle-notch', 'spin'), 'Wczytuję rachunki…'));
+        $('#ticket').appendChild(h('div.loading-row', icon('circle-notch', 'spin'), _t('Wczytuję rachunki…')));
         switchScreen('table');
         renderMenu(true);
         loadTable(!sessionId);
@@ -703,7 +706,7 @@
     function renderTableHead() {
         const t = S.table;
         if (!t) return;
-        $('#t-title').textContent = 'Stolik ' + t.table_number;
+        $('#t-title').textContent = _t('Stolik {0}', [t.table_number]);
         $('#t-meta').textContent = t.floor_name + ' · ' + t.chairs + ' ' + plural(t.chairs, 'miejsce', 'miejsca', 'miejsc');
 
         const tabs = $('#bill-tabs');
@@ -717,36 +720,36 @@
             },
                 h('span.bt-name', billName(b, i)),
                 h('span.bt-sum.num', money(b.total)),
-                b.status === 'to_pay' ? h('span.bt-flag', 'do zapłaty') : null,
+                b.status === 'to_pay' ? h('span.bt-flag', _t('do zapłaty')) : null,
                 pending ? h('span.bt-pending', String(pending)) : null
             ));
         });
         if (!S.bills.length) {
             tabs.appendChild(h('button.bill-tab.is-active.is-virtual', { type: 'button' },
-                h('span.bt-name', 'Nowy rachunek'), h('span.bt-sum', 'otworzy się po wysłaniu')));
+                h('span.bt-name', _t('Nowy rachunek')), h('span.bt-sum', _t('otworzy się po wysłaniu'))));
         }
         if (S.bills.length) {
             tabs.appendChild(h('button.bill-add', {
-                type: 'button', title: 'Osobny rachunek na tym stoliku',
+                type: 'button', title: _t('Osobny rachunek na tym stoliku'),
                 onclick: newBill,
-            }, icon('plus'), h('span', 'Nowy rachunek')));
+            }, icon('plus'), h('span', _t('Nowy rachunek'))));
         }
     }
 
     async function newBill() {
-        const label = await prompt('Nowy rachunek', {
-            label: 'Nazwa (opcjonalnie)',
-            placeholder: 'np. Pan przy oknie, Firma ABC',
-            ok: 'Otwórz rachunek',
+        const label = await prompt(_t('Nowy rachunek'), {
+            label: _t('Nazwa (opcjonalnie)'),
+            placeholder: _t('np. Pan przy oknie, Firma ABC'),
+            ok: _t('Otwórz rachunek'),
             maxLength: 40,
-            hint: 'Każdy rachunek na stoliku płaci się osobno. Pozycje można później przenosić między rachunkami.',
+            hint: _t('Każdy rachunek na stoliku płaci się osobno. Pozycje można później przenosić między rachunkami.'),
         });
         if (label === null) return;
         try {
             const res = await act('open_bill.php', { table_id: S.tableId, label }, { quiet: true });
             S.activeBill = res.session_id;
             await loadTable(false);
-            toast('Otwarto nowy rachunek.', 'ok');
+            toast(_t('Otwarto nowy rachunek.'), 'ok');
         } catch (e) { /* toast pokazany */ }
     }
 
@@ -761,9 +764,9 @@
             type: 'button', class: S.cat === id ? 'is-active' : '',
             onclick: () => { S.cat = id; renderMenu(true); },
         }, label, n ? h('span.count', String(n)) : null);
-        cats.appendChild(mk('all', 'Wszystko', S.menu.dishes.length));
+        cats.appendChild(mk('all', _t('Wszystko'), S.menu.dishes.length));
         S.menu.categories.forEach((c) => { if (counts[c.category_id]) cats.appendChild(mk(c.category_id, c.category_name, counts[c.category_id])); });
-        if (counts.none) cats.appendChild(mk('none', 'Bez kategorii', counts.none));
+        if (counts.none) cats.appendChild(mk('none', _t('Bez kategorii'), counts.none));
 
         const grid = $('#menu-grid');
         grid.textContent = '';
@@ -774,11 +777,11 @@
         if (q) list = S.menu.dishes.filter((d) => normalize(d.dish_name + ' ' + d.dish_desc).includes(q));
 
         if (!S.menu.dishes.length) {
-            grid.appendChild(h('div.empty', h('div.empty-icon', icon('utensils')), h('h3', 'Menu jest puste'), h('p', 'Dania dodaje się w Konfiguracji → Menu.')));
+            grid.appendChild(h('div.empty', h('div.empty-icon', icon('utensils')), h('h3', _t('Menu jest puste')), h('p', _t('Dania dodaje się w Konfiguracji → Menu.'))));
             return;
         }
         if (!list.length) {
-            grid.appendChild(h('div.empty', h('div.empty-icon', icon('magnifying-glass')), h('h3', 'Nic nie znaleziono'), h('p', 'Spróbuj innej nazwy.')));
+            grid.appendChild(h('div.empty', h('div.empty-icon', icon('magnifying-glass')), h('h3', _t('Nic nie znaleziono')), h('p', _t('Spróbuj innej nazwy.'))));
             return;
         }
 
@@ -843,13 +846,13 @@
         // Nagłówek
         const head = h('div.tk-head',
             h('div.tk-title',
-                h('h2', bill ? billName(bill, idx) : 'Nowy rachunek'),
-                bill ? h('span.badge' + (bill.status === 'to_pay' ? '.badge-warn' : '.badge-info'), h('span.dot'), bill.status === 'to_pay' ? 'Do zapłaty' : 'Otwarty') : null
+                h('h2', bill ? billName(bill, idx) : _t('Nowy rachunek')),
+                bill ? h('span.badge' + (bill.status === 'to_pay' ? '.badge-warn' : '.badge-info'), h('span.dot'), bill.status === 'to_pay' ? _t('Do zapłaty') : _t('Otwarty')) : null
             ),
-            bill ? h('div.tk-meta.muted', 'Otwarty ' + timeOf(bill.opened_at) + (bill.waiter_name ? ' · ' + bill.waiter_name : '')) : h('div.tk-meta.muted', 'Dodaj dania z menu — rachunek otworzy się po wysłaniu do kuchni.'),
+            bill ? h('div.tk-meta.muted', _t('Otwarty {0}{1}', [timeOf(bill.opened_at), bill.waiter_name ? ' · ' + bill.waiter_name : ''])) : h('div.tk-meta.muted', _t('Dodaj dania z menu — rachunek otworzy się po wysłaniu do kuchni.')),
             bill ? h('div.tk-tools',
-                h('button.icon-btn.icon-btn-sm', { type: 'button', title: 'Zmień nazwę', onclick: () => renameBill(bill) }, icon('pen')),
-                h('button.icon-btn.icon-btn-sm', { type: 'button', title: 'Anuluj rachunek', onclick: () => cancelBill(bill) }, icon('trash-can'))
+                h('button.icon-btn.icon-btn-sm', { type: 'button', title: _t('Zmień nazwę'), onclick: () => renameBill(bill) }, icon('pen')),
+                h('button.icon-btn.icon-btn-sm', { type: 'button', title: _t('Anuluj rachunek'), onclick: () => cancelBill(bill) }, icon('trash-can'))
             ) : null
         );
         box.appendChild(head);
@@ -859,7 +862,7 @@
 
         // Pozycje już zamówione
         if (bill && bill.items.length) {
-            const sent = h('div.tk-sec', h('div.tk-sec-title', h('span', 'Zamówione'), h('span.faint', bill.count + ' ' + plural(bill.count, 'pozycja', 'pozycje', 'pozycji'))));
+            const sent = h('div.tk-sec', h('div.tk-sec-title', h('span', _t('Zamówione')), h('span.faint', bill.count + ' ' + plural(bill.count, 'pozycja', 'pozycje', 'pozycji'))));
             let lastOrder = null;
             bill.items.forEach((it) => {
                 if (it.order_id !== lastOrder) {
@@ -870,19 +873,19 @@
             });
             scroll.appendChild(sent);
         } else if (bill && !lines.length) {
-            scroll.appendChild(h('div.empty.tk-empty', h('div.empty-icon', icon('receipt')), h('h3', 'Rachunek jest pusty'), h('p', 'Wybierz dania z menu po lewej.')));
+            scroll.appendChild(h('div.empty.tk-empty', h('div.empty-icon', icon('receipt')), h('h3', _t('Rachunek jest pusty')), h('p', _t('Wybierz dania z menu po lewej.'))));
         }
 
         // Koszyk
         if (lines.length) {
-            const sec = h('div.tk-sec.tk-cart', h('div.tk-sec-title', h('span', 'Nowe — jeszcze nie wysłane'), h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => {
-                if (!(await confirm('Wyczyścić koszyk?', 'Niewysłane pozycje zostaną usunięte.', { ok: 'Wyczyść', kind: 'danger' }))) return;
+            const sec = h('div.tk-sec.tk-cart', h('div.tk-sec-title', h('span', _t('Nowe — jeszcze nie wysłane')), h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => {
+                if (!(await confirm(_t('Wyczyścić koszyk?'), _t('Niewysłane pozycje zostaną usunięte.'), { ok: _t('Wyczyść'), kind: 'danger' }))) return;
                 S.carts[cartKey()] = []; renderTicket(); renderMenu(); renderTableHead();
-            } }, 'Wyczyść')));
+            } }, _t('Wyczyść'))));
             lines.forEach((l, i) => sec.appendChild(buildCartLine(l, i)));
             scroll.appendChild(sec);
         } else if (!bill) {
-            scroll.appendChild(h('div.empty.tk-empty', h('div.empty-icon', icon('hand-pointer')), h('h3', 'Wybierz dania'), h('p', 'Kliknij danie w menu, aby dodać je do zamówienia.')));
+            scroll.appendChild(h('div.empty.tk-empty', h('div.empty-icon', icon('hand-pointer')), h('h3', _t('Wybierz dania')), h('p', _t('Kliknij danie w menu, aby dodać je do zamówienia.'))));
         }
 
         // Stopka
@@ -896,26 +899,26 @@
                 type: 'button',
                 onclick: (e) => sendOrder(e.currentTarget),
                 disabled: locked,
-            }, icon('paper-plane'), 'Wyślij do kuchni', h('span.send-meta', qty + ' · ' + money(cartSum))));
+            }, icon('paper-plane'), _t('Wyślij do kuchni'), h('span.send-meta', qty + ' · ' + money(cartSum))));
         }
 
         foot.appendChild(h('div.tk-total',
-            h('span', 'Suma rachunku'),
+            h('span', _t('Suma rachunku')),
             h('b.num', money(billSum + (lines.length ? 0 : 0)))
         ));
 
         if (bill) {
             const actions = h('div.tk-actions');
             if (bill.status === 'open') {
-                actions.appendChild(h('button.btn.btn-lg', { type: 'button', disabled: !bill.items.length, onclick: () => closeBill(bill) }, icon('file-invoice-dollar'), 'Podsumuj'));
-                actions.appendChild(h('button.btn.btn-ok.btn-lg', { type: 'button', disabled: !bill.items.length || lines.length > 0, onclick: () => payBill(bill) }, icon('check'), 'Zapłacono'));
+                actions.appendChild(h('button.btn.btn-lg', { type: 'button', disabled: !bill.items.length, onclick: () => closeBill(bill) }, icon('file-invoice-dollar'), _t('Podsumuj')));
+                actions.appendChild(h('button.btn.btn-ok.btn-lg', { type: 'button', disabled: !bill.items.length || lines.length > 0, onclick: () => payBill(bill) }, icon('check'), _t('Zapłacono')));
             } else {
-                actions.appendChild(h('button.btn.btn-lg', { type: 'button', onclick: () => reopenBill(bill) }, icon('rotate-left'), 'Domów'));
-                actions.appendChild(h('button.btn.btn-ok.btn-lg', { type: 'button', onclick: () => payBill(bill) }, icon('check'), 'Zapłacono'));
+                actions.appendChild(h('button.btn.btn-lg', { type: 'button', onclick: () => reopenBill(bill) }, icon('rotate-left'), _t('Domów')));
+                actions.appendChild(h('button.btn.btn-ok.btn-lg', { type: 'button', onclick: () => payBill(bill) }, icon('check'), _t('Zapłacono')));
             }
             foot.appendChild(actions);
             if (locked && lines.length) {
-                foot.appendChild(h('p.tk-warn', icon('circle-info'), ' Rachunek czeka na płatność. Kliknij „Domów”, żeby wysłać nowe pozycje.'));
+                foot.appendChild(h('p.tk-warn', icon('circle-info'), _t(' Rachunek czeka na płatność. Kliknij „Domów”, żeby wysłać nowe pozycje.')));
             }
         }
         box.appendChild(foot);
@@ -935,14 +938,14 @@
         const qty = lines.reduce((a, l) => a + l.quantity, 0);
         fab.hidden = !qty || !S.tableId;
         fab.textContent = '';
-        fab.append(icon('basket-shopping'), h('span', 'Koszyk'), h('span.cf-meta', qty + ' · ' + money(sum)), icon('arrow-down'));
+        fab.append(icon('basket-shopping'), h('span', _t('Koszyk')), h('span.cf-meta', qty + ' · ' + money(sum)), icon('arrow-down'));
     }
 
     const STATUS = {
-        new: { label: 'Nowe', cls: 'badge' },
-        claimed: { label: 'W kuchni', cls: 'badge badge-info' },
-        ready: { label: 'Gotowe', cls: 'badge badge-ok' },
-        served: { label: 'Wydane', cls: 'badge' },
+        new: { label: _t('Nowe'), cls: 'badge' },
+        claimed: { label: _t('W kuchni'), cls: 'badge badge-info' },
+        ready: { label: _t('Gotowe'), cls: 'badge badge-ok' },
+        served: { label: _t('Wydane'), cls: 'badge' },
     };
 
     function buildSentItem(it, bill) {
@@ -956,10 +959,10 @@
             ),
             it.note ? h('div.ti-note', icon('comment'), ' ' + it.note) : null,
             h('div.ti-foot',
-                h('span', { class: st.cls }, it.item_status === 'claimed' && it.claimed_by_name ? 'W kuchni · ' + it.claimed_by_name.split(' ')[0] : st.label),
+                h('span', { class: st.cls }, it.item_status === 'claimed' && it.claimed_by_name ? _t('W kuchni · {0}', [it.claimed_by_name.split(' ')[0]]) : st.label),
                 h('span.ti-acts',
-                    canMove ? h('button.btn.btn-ghost.btn-sm', { type: 'button', title: 'Przenieś na inny rachunek', onclick: () => moveItem(it, bill) }, icon('right-left'), h('span', 'Przenieś')) : null,
-                    it.item_status === 'ready' ? h('button.btn.btn-ok.btn-sm', { type: 'button', onclick: (e) => serve(it.item_id, e.currentTarget) }, icon('check'), 'Wydaj') : null
+                    canMove ? h('button.btn.btn-ghost.btn-sm', { type: 'button', title: _t('Przenieś na inny rachunek'), onclick: () => moveItem(it, bill) }, icon('right-left'), h('span', _t('Przenieś'))) : null,
+                    it.item_status === 'ready' ? h('button.btn.btn-ok.btn-sm', { type: 'button', onclick: (e) => serve(it.item_id, e.currentTarget) }, icon('check'), _t('Wydaj')) : null
                 )
             )
         );
@@ -969,11 +972,11 @@
         const d = dish(l.dish_id);
         const lines = cart();
         const noteInput = UI.bindLabel(h('input.input.cl-note-input', {
-            type: 'text', value: l.note, maxLength: 255, placeholder: 'Uwaga dla kuchni, np. bez cebuli',
+            type: 'text', value: l.note, maxLength: 255, placeholder: _t('Uwaga dla kuchni, np. bez cebuli'),
             oninput: (e) => { l.note = e.target.value; },
         }), 255);
         const clearNote = h('button.icon-btn.icon-btn-sm', {
-            type: 'button', title: 'Usuń uwagę', 'aria-label': 'Usuń uwagę',
+            type: 'button', title: _t('Usuń uwagę'), 'aria-label': _t('Usuń uwagę'),
             onclick: () => { noteInput.value = ''; l.note = ''; l._noteOpen = false; noteRow.hidden = true; noteBtn.hidden = false; },
         }, icon('xmark'));
         const noteRow = h('div.cl-note', { hidden: !l.note && !l._noteOpen },
@@ -985,16 +988,16 @@
             class: l.note ? 'has-note' : '',
             onclick: () => { l._noteOpen = true; noteRow.hidden = false; noteBtn.hidden = true; noteInput.focus(); },
             hidden: !!l.note || l._noteOpen,
-        }, icon('comment'), ' Dodaj uwagę');
+        }, icon('comment'), _t(' Dodaj uwagę'));
 
         return h('div.cart-line',
             h('div.cl-main',
                 h('div.qty',
-                    h('button', { type: 'button', 'aria-label': 'Mniej', onclick: () => { l.quantity--; if (l.quantity < 1) lines.splice(index, 1); renderTicket(); renderMenu(); renderTableHead(); } }, icon(l.quantity <= 1 ? 'trash-can' : 'minus')),
+                    h('button', { type: 'button', 'aria-label': _t('Mniej'), onclick: () => { l.quantity--; if (l.quantity < 1) lines.splice(index, 1); renderTicket(); renderMenu(); renderTableHead(); } }, icon(l.quantity <= 1 ? 'trash-can' : 'minus')),
                     h('span.num', String(l.quantity)),
-                    h('button', { type: 'button', 'aria-label': 'Więcej', onclick: () => { l.quantity = Math.min(99, l.quantity + 1); renderTicket(); renderMenu(); } }, icon('plus'))
+                    h('button', { type: 'button', 'aria-label': _t('Więcej'), onclick: () => { l.quantity = Math.min(99, l.quantity + 1); renderTicket(); renderMenu(); } }, icon('plus'))
                 ),
-                h('span.cl-name', d ? d.dish_name : 'Danie usunięte'),
+                h('span.cl-name', d ? d.dish_name : _t('Danie usunięte')),
                 h('span.cl-price.num', d ? money(Number(d.dish_price) * l.quantity) : '')
             ),
             noteBtn,
@@ -1018,7 +1021,7 @@
             });
             delete S.carts[cartKey()];
             S.activeBill = res.session_id;
-            toast('Wysłano do kuchni.', 'ok');
+            toast(_t('Wysłano do kuchni.'), 'ok');
             Live.poke(true);
             await loadTable(false);
             renderMenu();
@@ -1032,8 +1035,8 @@
     async function closeBill(bill) {
         try {
             const res = await act('close_session.php', { session_id: bill.session_id }, { quiet: true });
-            if (res.cancelled) toast('Pusty rachunek usunięty.', 'info');
-            else toast('Rachunek czeka na płatność: ' + money(res.summary.total), 'ok');
+            if (res.cancelled) toast(_t('Pusty rachunek usunięty.'), 'info');
+            else toast(_t('Rachunek czeka na płatność: {0}', [money(res.summary.total)]), 'ok');
             await loadTable(false);
         } catch (e) { /* */ }
     }
@@ -1043,21 +1046,21 @@
         const unserved = bill.items.filter((i) => i.item_status !== 'served').length;
         const body = h('div.pay-summary',
             h('div.ps-lines', bill.items.map((i) => h('div.ps-line', h('span', i.quantity + '× ' + i.dish_name), h('span.num', money(Number(i.dish_price) * i.quantity))))),
-            h('div.ps-total', h('span', 'Do zapłaty'), h('b.num', money(bill.total))),
-            unserved ? h('p.tk-warn', icon('triangle-exclamation'), ' ' + unserved + ' ' + plural(unserved, 'pozycja nie została', 'pozycje nie zostały', 'pozycji nie zostało') + ' jeszcze wydane.') : null
+            h('div.ps-total', h('span', _t('Do zapłaty')), h('b.num', money(bill.total))),
+            unserved ? h('p.tk-warn', icon('triangle-exclamation'), _t(' {0} {1} jeszcze wydane.', [unserved, plural(unserved, 'pozycja nie została', 'pozycje nie zostały', 'pozycji nie zostało')])) : null
         );
         const ok = await modal({
-            title: 'Zapłata — ' + billName(bill, idx),
+            title: _t('Zapłata — {0}', [billName(bill, idx)]),
             body,
             actions: [
-                { label: 'Anuluj', kind: 'ghost', value: false },
-                { label: 'Zapłacono ' + money(bill.total), kind: 'ok', icon: 'check', value: true },
+                { label: _t('Anuluj'), kind: 'ghost', value: false },
+                { label: _t('Zapłacono {0}', [money(bill.total)]), kind: 'ok', icon: 'check', value: true },
             ],
         });
         if (!ok) return;
         try {
             await act('pay_session.php', { session_id: bill.session_id }, { quiet: true });
-            toast('Opłacono ' + money(bill.total) + '.', 'ok');
+            toast(_t('Opłacono {0}.', [money(bill.total)]), 'ok');
             const remaining = S.bills.filter((b) => b.session_id !== bill.session_id);
             if (!remaining.length) {
                 closeTable();
@@ -1078,16 +1081,16 @@
     async function cancelBill(bill) {
         const idx = S.bills.indexOf(bill);
         const ok = await confirm(
-            'Anulować ' + billName(bill, idx).toLowerCase() + '?',
+            _t('Anulować {0}?', [billName(bill, idx).toLowerCase()]),
             bill.items.length
-                ? 'Rachunek i wszystkie jego pozycje (' + bill.count + ') zostaną usunięte bez płatności. Tego nie da się cofnąć.'
-                : 'Pusty rachunek zostanie usunięty.',
-            { ok: 'Anuluj rachunek', kind: 'danger', icon: 'trash-can' }
+                ? _t('Rachunek i wszystkie jego pozycje ({0}) zostaną usunięte bez płatności. Tego nie da się cofnąć.', [bill.count])
+                : _t('Pusty rachunek zostanie usunięty.'),
+            { ok: _t('Anuluj rachunek'), kind: 'danger', icon: 'trash-can' }
         );
         if (!ok) return;
         try {
             await act('cancel_bill.php', { session_id: bill.session_id }, { quiet: true });
-            toast('Rachunek anulowany.', 'info');
+            toast(_t('Rachunek anulowany.'), 'info');
             delete S.carts[S.tableId + ':' + bill.session_id];
             const remaining = S.bills.filter((b) => b.session_id !== bill.session_id);
             S.activeBill = remaining.length ? remaining[remaining.length - 1].session_id : 'new';
@@ -1097,7 +1100,7 @@
 
     async function renameBill(bill) {
         const idx = S.bills.indexOf(bill);
-        const label = await prompt('Nazwa rachunku', { value: bill.bill_label || '', placeholder: 'Rachunek ' + (idx + 1), maxLength: 40, label: 'Nazwa', hint: 'Zostaw puste, aby wrócić do numeru.' });
+        const label = await prompt(_t('Nazwa rachunku'), { value: bill.bill_label || '', placeholder: _t('Rachunek {0}', [idx + 1]), maxLength: 40, label: _t('Nazwa'), hint: _t('Zostaw puste, aby wrócić do numeru.') });
         if (label === null) return;
         try {
             await act('rename_bill.php', { session_id: bill.session_id, label }, { quiet: true });
@@ -1121,30 +1124,30 @@
                 icon('receipt'), h('span', billName(b, i)), h('span.faint.num', money(b.total)));
             options.appendChild(el);
         });
-        const newEl = h('button.move-opt', { type: 'button', onclick: () => pick(0, newEl) }, icon('plus'), h('span', 'Nowy rachunek'), h('span.faint', 'osobno'));
+        const newEl = h('button.move-opt', { type: 'button', onclick: () => pick(0, newEl) }, icon('plus'), h('span', _t('Nowy rachunek')), h('span.faint', _t('osobno')));
         options.appendChild(newEl);
         pick(others.length ? others[0].session_id : 0, others.length ? options.firstChild : newEl);
 
         const qtyVal = h('span.num', String(qty));
-        const qtyRow = it.quantity > 1 ? h('div.field', h('label', 'Ile sztuk przenieść?'),
+        const qtyRow = it.quantity > 1 ? h('div.field', h('label', _t('Ile sztuk przenieść?')),
             h('div.qty.qty-lg',
                 h('button', { type: 'button', onclick: () => { qty = Math.max(1, qty - 1); qtyVal.textContent = qty; } }, icon('minus')),
                 qtyVal,
                 h('button', { type: 'button', onclick: () => { qty = Math.min(it.quantity, qty + 1); qtyVal.textContent = qty; } }, icon('plus'))
-            ), h('span.hint', 'Z ' + it.quantity + ' szt. — reszta zostaje na obecnym rachunku.')) : null;
+            ), h('span.hint', _t('Z {0} szt. — reszta zostaje na obecnym rachunku.', [it.quantity]))) : null;
 
         const ok = await modal({
-            title: 'Przenieś: ' + it.dish_name,
-            body: h('div', { style: { display: 'flex', flexDirection: 'column', gap: '16px' } }, h('div.field', h('label', 'Na który rachunek?'), options), qtyRow),
+            title: _t('Przenieś: {0}', [it.dish_name]),
+            body: h('div', { style: { display: 'flex', flexDirection: 'column', gap: '16px' } }, h('div.field', h('label', _t('Na który rachunek?')), options), qtyRow),
             actions: [
-                { label: 'Anuluj', kind: 'ghost', value: false },
-                { label: 'Przenieś', kind: 'primary', icon: 'right-left', value: true },
+                { label: _t('Anuluj'), kind: 'ghost', value: false },
+                { label: _t('Przenieś'), kind: 'primary', icon: 'right-left', value: true },
             ],
         });
         if (!ok) return;
         try {
             const res = await act('move_item.php', { item_id: it.item_id, target_session_id: target, quantity: qty }, { quiet: true });
-            toast('Przeniesiono.', 'ok');
+            toast(_t('Przeniesiono.'), 'ok');
             S.activeBill = res.target_session_id;
             await loadTable(false);
         } catch (e) { /* */ }
@@ -1155,11 +1158,11 @@
     /* ---------------------------------------------------------------- */
 
     async function openHistory() {
-        const list = h('div.history-list', h('div.loading-row', icon('circle-notch', 'spin'), 'Wczytuję…'));
+        const list = h('div.history-list', h('div.loading-row', icon('circle-notch', 'spin'), _t('Wczytuję…')));
         const from = h('input.input', { type: 'date' });
         const to = h('input.input', { type: 'date' });
-        const q = h('input.input', { type: 'search', placeholder: 'Danie, stolik, nazwa rachunku…' });
-        const who = h('select.select', h('option', { value: '' }, 'Wszyscy'));
+        const q = h('input.input', { type: 'search', placeholder: _t('Danie, stolik, nazwa rachunku…') });
+        const who = h('select.select', h('option', { value: '' }, _t('Wszyscy')));
         const sumEl = h('div.history-sum');
         let data = [];
 
@@ -1182,7 +1185,7 @@
             const total = rows.reduce((a, s) => a + Number(s.total), 0);
             sumEl.textContent = rows.length + ' ' + plural(rows.length, 'rachunek', 'rachunki', 'rachunków') + ' · ' + money(total);
             if (!rows.length) {
-                list.appendChild(h('div.empty', h('div.empty-icon', icon('receipt')), h('h3', 'Brak rachunków'), h('p', 'Zmień filtry albo poczekaj na pierwsze płatności.')));
+                list.appendChild(h('div.empty', h('div.empty-icon', icon('receipt')), h('h3', _t('Brak rachunków')), h('p', _t('Zmień filtry albo poczekaj na pierwsze płatności.'))));
                 return;
             }
             rows.forEach((s, i) => {
@@ -1206,14 +1209,14 @@
         q.addEventListener('input', draw);
 
         modal({
-            title: 'Historia rachunków',
+            title: _t('Historia rachunków'),
             size: 'wide',
             body: h('div.history',
                 h('div.history-filters',
-                    h('div.field', h('label', 'Od'), from),
-                    h('div.field', h('label', 'Do'), to),
-                    h('div.field', h('label', 'Przyjął płatność'), who),
-                    h('div.field.grow', h('label', 'Szukaj'), q)
+                    h('div.field', h('label', _t('Od')), from),
+                    h('div.field', h('label', _t('Do')), to),
+                    h('div.field', h('label', _t('Przyjął płatność')), who),
+                    h('div.field.grow', h('label', _t('Szukaj')), q)
                 ),
                 sumEl,
                 list

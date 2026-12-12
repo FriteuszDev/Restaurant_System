@@ -36,7 +36,7 @@
 
         if (!firstLoad && fresh.length) {
             const orders = new Set(fresh.map((i) => i.order_id)).size;
-            toast('Nowe zamówienie' + (orders > 1 ? ' (' + orders + ')' : '') + ': stolik ' + [...new Set(fresh.map((i) => i.table_number))].join(', '), 'ready');
+            toast(_t('Nowe zamówienie{0}: stolik {1}', [orders > 1 ? ' (' + orders + ')' : '', [...new Set(fresh.map((i) => i.table_number))].join(', ')]), 'ready');
             if (S.sound) chime();
         }
     }
@@ -82,14 +82,14 @@
         stats.textContent = '';
         stats.append(...[
             h('span.ks', h('b.num', String(groupOrders(S.toCook).length)), ' ' + plural(groupOrders(S.toCook).length, 'zamówienie', 'zamówienia', 'zamówień')),
-            late ? h('span.ks.ks-late', icon('triangle-exclamation'), h('b.num', String(late)), ' ' + plural(late, 'czeka', 'czekają', 'czeka') + ' ponad 20 min') : null,
+            late ? h('span.ks.ks-late', icon('triangle-exclamation'), h('b.num', String(late)), _t(' {0} ponad 20 min', [plural(late, 'czeka', 'czekają', 'czeka')])) : null,
         ].filter(Boolean));
 
         if (!orders.length) {
             list.appendChild(h('div.empty.k-empty',
                 h('div.empty-icon', icon(S.filter === 'all' ? 'mug-hot' : 'filter')),
-                h('h3', S.filter === 'all' ? 'Wszystko zrobione' : 'Brak pozycji w tym filtrze'),
-                h('p', S.filter === 'all' ? 'Nowe zamówienia pojawią się tutaj automatycznie.' : 'Zmień filtr, aby zobaczyć resztę.')
+                h('h3', S.filter === 'all' ? _t('Wszystko zrobione') : _t('Brak pozycji w tym filtrze')),
+                h('p', S.filter === 'all' ? _t('Nowe zamówienia pojawią się tutaj automatycznie.') : _t('Zmień filtr, aby zobaczyć resztę.'))
             ));
         }
 
@@ -100,19 +100,19 @@
                 style: { '--i': Math.min(idx, 12) },
             },
                 h('header.tk-k-head',
-                    h('span.tk-k-table', h('small', 'Stolik'), h('b', o.table_number)),
+                    h('span.tk-k-table', h('small', _t('Stolik')), h('b', o.table_number)),
                     h('span.tk-k-meta',
                         h('span', o.floor_name + (o.bill_label ? ' · ' + o.bill_label : '')),
                         h('span.faint', (o.waiter_name || '') + ' · ' + timeOf(o.created_at))
                     ),
-                    h('span.tk-k-age', { title: 'Czas od zamówienia' }, icon('clock'), ' ' + ago(o.created_at))
+                    h('span.tk-k-age', { title: _t('Czas od zamówienia') }, icon('clock'), ' ' + ago(o.created_at))
                 ),
                 h('div.tk-k-items', o.items.map((i) => buildItem(i))),
                 o.items.length > 1 ? h('footer.tk-k-foot',
                     h('button.btn.btn-ok.btn-block', {
                         type: 'button',
                         onclick: (e) => allReady(o, e.currentTarget),
-                    }, icon('check-double'), 'Całe zamówienie gotowe')
+                    }, icon('check-double'), _t('Całe zamówienie gotowe'))
                 ) : null
             );
             if (!S.seenOrders.has(o.order_id)) ticket.classList.add('anim-rise');
@@ -132,11 +132,11 @@
             h('div.k-body',
                 h('span.k-name', i.dish_name),
                 i.note ? h('span.k-note', icon('comment'), ' ' + i.note) : null,
-                i.item_status === 'claimed' ? h('span.k-who', icon('user'), ' ' + (mine ? 'Ty' : i.claimed_by_name)) : null
+                i.item_status === 'claimed' ? h('span.k-who', icon('user'), ' ' + (mine ? _t('Ty') : i.claimed_by_name)) : null
             ),
             h('div.k-acts',
-                i.item_status === 'new' ? h('button.btn.btn-sm', { type: 'button', disabled: busy, onclick: () => claim(i) }, icon('hand'), 'Biorę') : null,
-                h('button.btn.btn-sm.btn-ok', { type: 'button', disabled: busy, onclick: () => ready(i) }, icon('check'), 'Gotowe')
+                i.item_status === 'new' ? h('button.btn.btn-sm', { type: 'button', disabled: busy, onclick: () => claim(i) }, icon('hand'), _t('Biorę')) : null,
+                h('button.btn.btn-sm.btn-ok', { type: 'button', disabled: busy, onclick: () => ready(i) }, icon('check'), _t('Gotowe'))
             )
         );
     }
@@ -145,7 +145,7 @@
         const box = $('#ready-list');
         box.textContent = '';
         if (!S.ready.length) {
-            box.appendChild(h('div.empty.k-empty', h('div.empty-icon', icon('bell')), h('p', 'Gotowe dania pojawią się tutaj, dopóki kelner ich nie odbierze.')));
+            box.appendChild(h('div.empty.k-empty', h('div.empty-icon', icon('bell')), h('p', _t('Gotowe dania pojawią się tutaj, dopóki kelner ich nie odbierze.'))));
             return;
         }
         const byTable = new Map();
@@ -184,7 +184,7 @@
         render();
         try {
             await act('ready_item.php', { item_id: i.item_id }, { quiet: true });
-            toast(i.dish_name + ' — gotowe. Kelner dostał powiadomienie.', 'ok', { duration: 2400 });
+            toast(_t('{0} — gotowe. Kelner dostał powiadomienie.', [i.dish_name]), 'ok', { duration: 2400 });
             await load();
         } catch (e) { await load().catch(() => null); }
         finally { S.busy.delete(i.item_id); render(); }
@@ -192,13 +192,13 @@
 
     async function allReady(order, btn) {
         const n = order.items.reduce((a, i) => a + i.quantity, 0);
-        const ok = await confirm('Całe zamówienie gotowe?', 'Stolik ' + order.table_number + ': ' + n + ' ' + plural(n, 'pozycja', 'pozycje', 'pozycji') + ' zostanie oznaczonych jako gotowe, a kelner dostanie powiadomienie.', { ok: 'Wszystko gotowe', kind: 'ok', icon: 'check-double' });
+        const ok = await confirm(_t('Całe zamówienie gotowe?'), _t('Stolik {0}: {1} {2} zostanie oznaczonych jako gotowe, a kelner dostanie powiadomienie.', [order.table_number, n, plural(n, 'pozycja', 'pozycje', 'pozycji')]), { ok: _t('Wszystko gotowe'), kind: 'ok', icon: 'check-double' });
         if (!ok) return;
         btn.disabled = true;
         for (const i of order.items) {
             try { await api.post('ready_item.php', { item_id: i.item_id }); } catch (e) { /* ktoś mógł już oznaczyć */ }
         }
-        toast('Stolik ' + order.table_number + ': zamówienie gotowe.', 'ok');
+        toast(_t('Stolik {0}: zamówienie gotowe.', [order.table_number]), 'ok');
         Live.poke(true);
         await load().catch(() => null);
     }
@@ -206,18 +206,18 @@
     /* ---------------------------------------------------------------- */
 
     async function openHistory() {
-        const list = h('div.kh-list', h('div.loading-row', icon('circle-notch', 'spin'), 'Wczytuję…'));
+        const list = h('div.kh-list', h('div.loading-row', icon('circle-notch', 'spin'), _t('Wczytuję…')));
         const from = h('input.input', { type: 'date' });
         const to = h('input.input', { type: 'date' });
         const action = h('select.select',
-            h('option', { value: '' }, 'Wszystkie'),
-            h('option', { value: 'claim' }, 'Wzięte'),
-            h('option', { value: 'ready' }, 'Gotowe'),
-            h('option', { value: 'serve' }, 'Wydane'));
-        const who = h('select.select', h('option', { value: '' }, 'Wszyscy'));
-        const q = h('input.input', { type: 'search', placeholder: 'Danie…' });
+            h('option', { value: '' }, _t('Wszystkie')),
+            h('option', { value: 'claim' }, _t('Wzięte')),
+            h('option', { value: 'ready' }, _t('Gotowe')),
+            h('option', { value: 'serve' }, _t('Wydane')));
+        const who = h('select.select', h('option', { value: '' }, _t('Wszyscy')));
+        const q = h('input.input', { type: 'search', placeholder: _t('Danie…') });
         let data = [];
-        const LABEL = { claim: ['Wziął', 'badge-info'], ready: ['Gotowe', 'badge-ok'], serve: ['Wydane', 'badge-accent'] };
+        const LABEL = { claim: [_t('Wziął'), 'badge-info'], ready: [_t('Gotowe'), 'badge-ok'], serve: [_t('Wydane'), 'badge-accent'] };
 
         const draw = () => {
             const f = from.value ? new Date(from.value + 'T00:00:00') : null;
@@ -234,7 +234,7 @@
             });
             list.textContent = '';
             if (!rows.length) {
-                list.appendChild(h('div.empty', h('div.empty-icon', icon('clock-rotate-left')), h('h3', 'Brak wpisów')));
+                list.appendChild(h('div.empty', h('div.empty-icon', icon('clock-rotate-left')), h('h3', _t('Brak wpisów'))));
                 return;
             }
             rows.slice(0, 400).forEach((r) => {
@@ -251,15 +251,15 @@
         q.addEventListener('input', draw);
 
         modal({
-            title: 'Historia kuchni',
+            title: _t('Historia kuchni'),
             size: 'wide',
             body: h('div.kh',
                 h('div.kh-filters',
-                    h('div.field', h('label', 'Od'), from),
-                    h('div.field', h('label', 'Do'), to),
-                    h('div.field', h('label', 'Akcja'), action),
-                    h('div.field', h('label', 'Kto'), who),
-                    h('div.field', h('label', 'Szukaj'), q)
+                    h('div.field', h('label', _t('Od')), from),
+                    h('div.field', h('label', _t('Do')), to),
+                    h('div.field', h('label', _t('Akcja')), action),
+                    h('div.field', h('label', _t('Kto')), who),
+                    h('div.field', h('label', _t('Szukaj')), q)
                 ),
                 list
             ),

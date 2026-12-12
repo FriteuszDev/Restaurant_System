@@ -8,6 +8,7 @@ $id = post_int('employee_id');
 $name = clean_text(post_str('employee_name'), 50);
 $surname = clean_text(post_str('employee_surname'), 50);
 $gradeId = post_int('grade_id');
+$language = post_str('language'); // '' = domyślny restauracji
 $password = (string) ($_POST['password'] ?? '');
 $isMe = $id === (int) $me['employee_id'];
 
@@ -34,6 +35,10 @@ if ($password !== '' && !valid_password($password)) {
     json_fail('Nowe hasło musi mieć od 4 do 72 znaków.');
 }
 
+if ($language !== '' && !language_exists($language)) {
+    json_fail('Nieznany język.');
+}
+
 $grade = grade_row($gradeId);
 if (!$grade) {
     json_fail('Wybierz stanowisko.');
@@ -46,8 +51,8 @@ if ($isMe && (int) $grade['config_access'] !== 1) {
     json_fail('Nie możesz odebrać sobie dostępu do konfiguracji.', 409);
 }
 
-$sql = 'UPDATE employees SET employee_name = :n, employee_surname = :s, grade_id = :g';
-$params = [':n' => $name, ':s' => $surname, ':g' => $gradeId, ':id' => $id];
+$sql = 'UPDATE employees SET employee_name = :n, employee_surname = :s, grade_id = :g, language = :l';
+$params = [':n' => $name, ':s' => $surname, ':g' => $gradeId, ':l' => $language === '' ? null : $language, ':id' => $id];
 if ($password !== '') {
     $sql .= ', employee_password = :p';
     $params[':p'] = password_hash($password, PASSWORD_DEFAULT);

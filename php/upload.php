@@ -17,7 +17,7 @@ function store_uploaded_image(string $field, string $subdir, int $maxBytes = 524
         json_fail('Nie udało się przesłać pliku.');
     }
     if ((int) $file['size'] <= 0 || (int) $file['size'] > $maxBytes) {
-        json_fail('Plik jest pusty albo za duży (max ' . round($maxBytes / 1048576) . ' MB).');
+        json_fail(t('Plik jest pusty albo za duży (max {0} MB).', [round($maxBytes / 1048576)]));
     }
 
     $finfo = new finfo(FILEINFO_MIME_TYPE);

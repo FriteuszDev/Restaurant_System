@@ -20,6 +20,7 @@ PHP 8 · MySQL / MariaDB · czysty JavaScript (bez frameworków) · XAMPP
   - [Menu, pracownicy, stanowiska](#menu-pracownicy-stanowiska)
   - [Wygląd i ustawienia](#wygląd-i-ustawienia)
   - [Tablet i ekran dotykowy](#tablet-i-ekran-dotykowy)
+  - [Języki](#języki)
 - [Jak to działa](#jak-to-działa)
 - [Instalacja](#instalacja)
 - [Struktura projektu](#struktura-projektu)
@@ -149,9 +150,46 @@ Całą aplikację da się obsłużyć palcem, bez myszy i klawiatury. Klawiatura
 - W koszyku *Dodaj uwagę* od razu otwiera klawiaturę ekranową. Uwagę wpisuje się samemu, bez podpowiedzi.
 - Usuwanie pozycji z koszyka: przycisk z koszem przy ilości 1, *Wyczyść* dla całego koszyka.
 
+### Języki
+
+System jest przetłumaczony na **21 języków**: polski oraz 20 najpopularniejszych języków świata.
+
+| | | | |
+|---|---|---|---|
+| Polski | English | 中文（简体） | हिन्दी |
+| Español | العربية | Français | বাংলা |
+| Português | Русский | اردو | Bahasa Indonesia |
+| Deutsch | 日本語 | Kiswahili | मराठी |
+| తెలుగు | Türkçe | தமிழ் | Tiếng Việt |
+| 한국어 | | | |
+
+- **Język restauracji** ustawia się w *Konfiguracja → Ustawienia → Język*. Obowiązuje wszystkich, którzy nie wybrali własnego, także ekran logowania. Otwarte strony przełączają się same po kilku sekundach.
+- **Własny język** każdy pracownik wybiera, klikając swoje imię w górnym pasku (obok widać skrót języka, np. `EN`). Kierownik może go też ustawić w *Konfiguracja → Pracownicy*. Wybór jest zapisany przy koncie, więc działa na każdym urządzeniu.
+- Kelner z niewysłanym koszykiem nie straci zamówienia: strona przełączy język dopiero, gdy koszyk będzie pusty.
+- Tłumaczone jest wszystko, co pisze aplikacja: przyciski, okna, podpowiedzi, komunikaty błędów z serwera, opisy motywów. Dane wpisane przez Was (nazwy dań, kategorie, piętra, stanowiska, nazwa restauracji) zostają tak, jak je wpisano.
+- Godziny, daty i kwoty są formatowane zgodnie z językiem. Cyfry są zawsze arabskie (0–9), a waluta to `zł`.
+- Arabski i urdu wyświetlają się od prawej do lewej. Plan sali, numery telefonów i strzałki do przesuwania zostają w układzie od lewej.
+- Tłumaczenia przygotowano starannie, ale nie sprawdzał ich native speaker. W razie potrzeby można je poprawić w pliku języka.
+
+**Pliki języków** leżą w folderze `lang/`:
+
+```
+lang/
+├── languages.json     lista języków widocznych w aplikacji
+├── pl.json            polski: wzorzec, każdy tekst przetłumaczony sam na siebie
+├── en.json            "Polski tekst": "tłumaczenie"
+└── …                  pozostałe języki
+```
+
+Każdy plik ma nagłówek (`code`, `name`, `native`, `dir`, `locale`) i słownik `strings`. Kluczem jest polski tekst, a `{0}`, `{1}` to miejsca na liczby i nazwy. Formy liczby mnogiej zapisuje się jako `forma1|forma2|forma3`. Jeśli w pliku brakuje jakiegoś tekstu, wyświetla się wersja polska.
+
+Żeby **poprawić tłumaczenie**, wystarczy zmienić wartość w pliku `lang/<kod>.json` i odświeżyć stronę. Żeby **dodać nowy język**, skopiuj `pl.json` jako np. `it.json`, zmień nagłówek, przetłumacz wartości i dopisz język do `languages.json`.
+
 ---
 
 ## Jak to działa
+
+**Tłumaczenia.** Polski tekst w kodzie jest jednocześnie kluczem (`_t('Zajmij stolik')` w JS, `t('...')` w PHP). Serwer wybiera język (własny pracownika albo restauracji) i wstawia słownik do strony. Komunikaty zwracane przez endpointy są tłumaczone automatycznie w `json_out()`.
 
 **Odświeżanie na żywo.** Każda zmiana w bazie podbija licznik w tabeli `sync_state` dla swojego obszaru: zamówienia, menu, sala, pracownicy, ustawienia. Przeglądarka co ok. 1,5 s pyta `php/sync.php` o liczniki i pobiera tylko to, co się zmieniło. Gdy karta jest w tle, pyta rzadziej. Karty otwarte w tej samej przeglądarce budzą się nawzajem od razu. Rozwiązanie działa na zwykłym XAMPP, bez WebSocketów i dodatkowych serwerów.
 
@@ -237,9 +275,10 @@ Restaurant_System/
 │   ├── config_panel/              panel konfiguracji
 │   ├── assets/
 │   │   ├── css/                   base, themes (20 motywów), waiter, chef, config, planner, login
-│   │   └── js/                    core, floorplan, planner-ui, waiter, reservations, chef, config
+│   │   └── js/                    i18n, core, floorplan, planner-ui, waiter, reservations, chef, config
 │   └── images/
-├── php/                           endpointy JSON, sesja, uprawnienia, migracja bazy
+├── lang/                          tłumaczenia: languages.json + 21 plików <kod>.json
+├── php/                           endpointy JSON, sesja, uprawnienia, tłumaczenia (i18n.php), migracja bazy
 ├── uploads/                       logo i zdjęcia dań
 ├── installation/                  restaurant_system.sql
 ├── install.php                    instalator (po użyciu sam zmienia nazwę na install.php.lock)
@@ -250,7 +289,7 @@ Restaurant_System/
 
 ## <img src="client/images/uk.png" height="20" style="vertical-align: middle;" /> English
 
-Restaurant System is a browser-based restaurant app with three panels: **Floor** (waiters), **Kitchen** (chefs) and **Configuration** (managers). The interface is in Polish.
+Restaurant System is a browser-based restaurant app with three panels: **Floor** (waiters), **Kitchen** (chefs) and **Configuration** (managers). The interface is available in 21 languages (Polish plus the 20 most widely spoken languages).
 
 **Floor**
 - Tables shown as a grid or as a drawn floor plan, colour-coded by status: free, **waiting for an order** (seated, nothing sent to the kitchen yet; pulses after 10 min), ordered (in kitchen / served), dish ready, waiting for payment, reserved.
@@ -262,6 +301,12 @@ Restaurant System is a browser-based restaurant app with three panels: **Floor**
 
 **Tablets**
 - Fully usable by touch: larger touch targets on coarse pointers, hover-only actions always visible, clear buttons in search fields, on-screen arrows / rotate / duplicate / delete buttons in the floor plan designer, two-finger pan and pinch zoom.
+
+**Languages**
+- Polish, English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Urdu, Indonesian, German, Japanese, Swahili, Marathi, Telugu, Turkish, Tamil, Vietnamese and Korean.
+- The restaurant default is set in Configuration → Settings; every employee can pick their own language by clicking their name in the top bar (stored per account). Pages switch live.
+- Translations live in `lang/<code>.json` (key = Polish source text, `{0}` placeholders, plural forms separated by `|`). Copy `pl.json` to add a new language. Arabic and Urdu are rendered right-to-left.
+- The translations were not reviewed by native speakers.
 
 **Reservations**
 - Guest name, phone, party size and time.

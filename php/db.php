@@ -13,7 +13,7 @@ const DB_CONFIG = [
 ];
 
 /** Podbij, gdy dochodzą nowe migracje w ensure_schema(). */
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 function db(): PDO
 {
@@ -300,6 +300,9 @@ function ensure_schema(PDO $pdo): void
     // Zdjęcie dania (wcześniej plik był zapisywany, ale ścieżka ginęła).
     add_column_if_missing($pdo, 'menu', 'image_path', 'VARCHAR(255) NULL DEFAULT NULL');
 
+    // v6: język pracownika (NULL = domyślny restauracji)
+    add_column_if_missing($pdo, 'employees', 'language', 'VARCHAR(10) NULL DEFAULT NULL');
+
     // Nazwa dania w historii kuchni była za krótka (30 znaków przy 100 w menu).
     $pdo->exec('ALTER TABLE `kitchen_history` MODIFY `dish_name` VARCHAR(100) NOT NULL');
 
@@ -307,6 +310,7 @@ function ensure_schema(PDO $pdo): void
         'restaurant_name' => 'Restauracja',
         'theme' => 'atelier',
         'floor_view' => 'grid',
+        'language' => 'pl',
     ];
     $ins = $pdo->prepare('INSERT IGNORE INTO settings (setting_key, setting_value) VALUES (:k, :v)');
     foreach ($defaults as $k => $v) {

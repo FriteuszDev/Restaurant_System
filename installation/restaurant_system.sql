@@ -39,11 +39,12 @@ CREATE TABLE `employees` (
   `employee_surname` varchar(50) NOT NULL,
   `employee_password` varchar(255) DEFAULT NULL,
   `grade_id` int(11) DEFAULT NULL,
+  `language` varchar(10) DEFAULT NULL,
   PRIMARY KEY (`employee_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `employees` VALUES
-(1,'Admin','Admin','$2y$10$D5inYMyiP6ES.80fo5gn2e4OSnbCIguM8mP1mj1AWX2u99i4nDHdy',1);
+(1,'Admin','Admin','$2y$10$D5inYMyiP6ES.80fo5gn2e4OSnbCIguM8mP1mj1AWX2u99i4nDHdy',1,NULL);
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `floors` (
@@ -223,8 +224,9 @@ CREATE TABLE `settings` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `settings` VALUES
 ('floor_view','grid',NULL),
+('language','pl',NULL),
 ('restaurant_name','Restauracja',NULL),
-('schema_version','5',NULL),
+('schema_version','6',NULL),
 ('theme','atelier',NULL);
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;

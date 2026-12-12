@@ -62,8 +62,8 @@
     /*  Formatowanie                                                      */
     /* ---------------------------------------------------------------- */
 
-    const moneyFmt = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const money = (v) => moneyFmt.format(Number(v) || 0) + ' zł';
+    const moneyFmt = new Intl.NumberFormat(I18N.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const money = (v) => _t('{0} zł', [moneyFmt.format(Number(v) || 0)]);
 
     function parseDate(s) {
         if (!s) return null;
@@ -82,28 +82,24 @@
 
     function ago(s) {
         const m = minutesSince(s);
-        if (m < 1) return 'teraz';
-        if (m < 60) return m + ' min';
+        if (m < 1) return _t('teraz');
+        if (m < 60) return _t('{0} min', [m]);
         const hrs = Math.floor(m / 60);
-        return hrs + ' h ' + String(m % 60).padStart(2, '0') + ' min';
+        return _t('{0} h {1} min', [hrs, String(m % 60).padStart(2, '0')]);
     }
 
     function timeOf(s) {
         const d = parseDate(s);
-        return d ? d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : '';
+        return d ? d.toLocaleTimeString(I18N.locale, { hour: '2-digit', minute: '2-digit' }) : '';
     }
 
     function dateTimeOf(s) {
         const d = parseDate(s);
-        return d ? d.toLocaleString('pl-PL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+        return d ? d.toLocaleString(I18N.locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
     }
 
-    function plural(n, one, few, many) {
-        const n10 = n % 10, n100 = n % 100;
-        if (n === 1) return one;
-        if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
-        return many;
-    }
+    /** Formy liczby mnogiej - tłumaczenia w lang/*.json jako "forma1|forma2|forma3". */
+    const plural = (n, one, few, many) => window._plural(n, one, few, many);
 
     function normalize(s) {
         return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
@@ -146,17 +142,17 @@
             response = await fetch(url, opts);
         } catch (e) {
             Live.setOnline(false);
-            throw new Error('Brak połączenia z serwerem.');
+            throw new Error(_t('Brak połączenia z serwerem.'));
         }
 
         const payload = await response.json().catch(() => null);
 
         if (response.status === 401) {
             window.location.href = (APP.base || '../../') + 'client/index.php';
-            throw new Error('Sesja wygasła.');
+            throw new Error(_t('Sesja wygasła.'));
         }
         if (!response.ok || !payload || payload.success !== true) {
-            const err = new Error((payload && payload.message) || 'Coś poszło nie tak. Spróbuj ponownie.');
+            const err = new Error((payload && payload.message) || _t('Coś poszło nie tak. Spróbuj ponownie.'));
             err.status = response.status;
             err.payload = payload;
             throw err;
@@ -242,7 +238,7 @@
                 if (done || asking) return;
                 if (guard && dirty) {
                     asking = true;
-                    const ok = await confirmDialog('Odrzucić wpisane dane?', 'Zmiany w tym oknie nie zostały zapisane.', { ok: 'Odrzuć', kind: 'danger' });
+                    const ok = await confirmDialog(_t('Odrzucić wpisane dane?'), _t('Zmiany w tym oknie nie zostały zapisane.'), { ok: _t('Odrzuć'), kind: 'danger' });
                     asking = false;
                     if (!ok) return;
                 }
@@ -264,7 +260,7 @@
 
             const head = h('div.modal-head',
                 h('h2', title || ''),
-                dismissable ? h('button.icon-btn', { type: 'button', 'aria-label': 'Zamknij', onclick: () => dismiss() }, icon('xmark')) : null
+                dismissable ? h('button.icon-btn', { type: 'button', 'aria-label': _t('Zamknij'), onclick: () => dismiss() }, icon('xmark')) : null
             );
             const bodyEl = h('div.modal-body');
             if (typeof body === 'string') bodyEl.appendChild(h('p.modal-text', body));
@@ -334,25 +330,25 @@
         }
     });
 
-    function confirmDialog(title, text, { ok = 'Potwierdź', kind = 'primary', icon: ic = null } = {}) {
+    function confirmDialog(title, text, { ok = _t('Potwierdź'), kind = 'primary', icon: ic = null } = {}) {
         return modal({
             title,
             guard: false,
             body: text,
             actions: [
-                { label: 'Anuluj', kind: 'ghost', value: false },
+                { label: _t('Anuluj'), kind: 'ghost', value: false },
                 { label: ok, kind, value: true, icon: ic },
             ],
         }).then((v) => v === true);
     }
 
-    function promptDialog(title, { label = '', value = '', placeholder = '', ok = 'Zapisz', maxLength = 100, hint = '', validate: rule = null } = {}) {
+    function promptDialog(title, { label = '', value = '', placeholder = '', ok = _t('Zapisz'), maxLength = 100, hint = '', validate: rule = null } = {}) {
         const input = bindLabel(h('input.input', { type: 'text', value, placeholder, maxLength, autofocus: true }), maxLength);
         return modal({
             title,
             body: h('div.field', label ? h('label', label) : null, input, hint ? h('span.hint', hint) : null),
             actions: [
-                { label: 'Anuluj', kind: 'ghost', value: null },
+                { label: _t('Anuluj'), kind: 'ghost', value: null },
                 { label: ok, kind: 'primary', handler: () => {
                     const v = input.value.trim().replace(/\s{2,}/g, ' ');
                     if (rule) {
@@ -381,25 +377,25 @@
     }
 
     const check = {
-        required: (v, label) => (String(v || '').trim() ? null : 'Uzupełnij pole „' + label + '”.'),
-        name: (v, label) => (NAME_RE.test(String(v || '').trim()) ? null : label + ': 2-50 liter (dozwolone spacja, myślnik i apostrof).'),
-        phone: (v) => (/^[0-9 +\-()]*$/.test(v || '') && phoneDigits(v).length === 9 ? null : 'Numer telefonu musi mieć dokładnie 9 cyfr (np. 600 100 200).'),
-        price: (v) => (/^\d{1,5}([.,]\d{1,2})?$/.test(String(v || '').replace(/\s/g, '')) ? null : 'Cena: od 0 do 99 999,99 zł, najwyżej 2 miejsca po przecinku (np. 24,50).'),
+        required: (v, label) => (String(v || '').trim() ? null : _t('Uzupełnij pole „{0}”.', [label])),
+        name: (v, label) => (NAME_RE.test(String(v || '').trim()) ? null : _t('{0}: 2-50 liter (dozwolone spacja, myślnik i apostrof).', [label])),
+        phone: (v) => (/^[0-9 +\-()]*$/.test(v || '') && phoneDigits(v).length === 9 ? null : _t('Numer telefonu musi mieć dokładnie 9 cyfr (np. 600 100 200).')),
+        price: (v) => (/^\d{1,5}([.,]\d{1,2})?$/.test(String(v || '').replace(/\s/g, '')) ? null : _t('Cena: od 0 do 99 999,99 zł, najwyżej 2 miejsca po przecinku (np. 24,50).')),
         label: (v, label, min = 2, max = 50) => {
             const t = String(v || '').trim();
-            if (t.length < min || t.length > max) return label + ': od ' + min + ' do ' + max + ' znaków.';
-            if (/[<>]/.test(t)) return label + ': bez znaków < >.';
+            if (t.length < min || t.length > max) return _t('{0}: od {1} do {2} znaków.', [label, min, max]);
+            if (/[<>]/.test(t)) return _t('{0}: bez znaków < >.', [label]);
             return null;
         },
-        table: (v) => (/^[\p{L}\d][\p{L}\d\-\/]{0,9}$/u.test(String(v || '').trim()) ? null : 'Numer stolika: 1-10 znaków, tylko litery, cyfry, myślnik lub ukośnik.'),
+        table: (v) => (/^[\p{L}\d][\p{L}\d\-\/]{0,9}$/u.test(String(v || '').trim()) ? null : _t('Numer stolika: 1-10 znaków, tylko litery, cyfry, myślnik lub ukośnik.')),
         password: (v, optional) => {
             if (optional && !v) return null;
             const n = new TextEncoder().encode(v || '').length;
-            return n >= 4 && n <= 72 ? null : 'Hasło musi mieć od 4 do 72 znaków.';
+            return n >= 4 && n <= 72 ? null : _t('Hasło musi mieć od 4 do 72 znaków.');
         },
         int: (v, label, min, max) => {
             const n = Number(v);
-            return Number.isInteger(n) && n >= min && n <= max ? null : label + ': od ' + min + ' do ' + max + '.';
+            return Number.isInteger(n) && n >= min && n <= max ? null : _t('{0}: od {1} do {2}.', [label, min, max]);
         },
     };
 
@@ -513,9 +509,9 @@
             const dot = document.getElementById('live-dot');
             if (!dot) return;
             dot.classList.toggle('is-off', !ok);
-            dot.title = ok ? 'Połączono - zmiany pojawiają się na żywo' : 'Brak połączenia - ponawiam...';
+            dot.title = ok ? _t('Połączono - zmiany pojawiają się na żywo') : _t('Brak połączenia - ponawiam...');
             const label = dot.querySelector('span');
-            if (label) label.textContent = ok ? 'Na żywo' : 'Offline';
+            if (label) label.textContent = ok ? _t('Na żywo') : _t('Offline');
         }
 
         async function tick() {
@@ -530,7 +526,14 @@
                 if (!isNaN(st)) serverOffset = st - Date.now();
 
                 if (res.perm && APP.perm && res.perm !== APP.perm) {
-                    toast('Twoje uprawnienia się zmieniły - odświeżam stronę.', 'info');
+                    toast(_t('Twoje uprawnienia się zmieniły - odświeżam stronę.'), 'info');
+                    setTimeout(() => window.location.reload(), 1200);
+                    return;
+                }
+                // Zmiana języka (domyślnego albo własnego z innego urządzenia) - przeładuj,
+                // chyba że strona ma niewysłane dane (np. koszyk kelnera) - wtedy przy następnej okazji.
+                if (res.lang && res.lang !== I18N.lang && !(window.RS_busy && window.RS_busy())) {
+                    toast(_t('Zmieniono język - odświeżam stronę.'), 'info');
                     setTimeout(() => window.location.reload(), 1200);
                     return;
                 }
@@ -646,7 +649,7 @@
         const el = document.getElementById('clock');
         if (!el) return;
         const draw = () => {
-            el.textContent = new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+            el.textContent = new Date().toLocaleTimeString(I18N.locale, { hour: '2-digit', minute: '2-digit' });
         };
         draw();
         setInterval(draw, 10000);
@@ -700,7 +703,46 @@
         Live, Theme, chime, flip,
     };
 
+    /* ---------------------------------------------------------------- */
+    /*  Język interfejsu (klik w swoje imię w górnym pasku)               */
+    /* ---------------------------------------------------------------- */
+    function languageName(code) {
+        const l = (I18N.languages || []).find((x) => x.code === code);
+        return l ? l.native : code;
+    }
+
+    async function openLanguagePicker() {
+        const own = APP.langOwn || '';
+        const pick = (code) => modalApi.close(code);
+        const opt = (code, title, sub) => h('button.lang-opt', {
+            type: 'button',
+            class: (own === code ? 'is-current' : ''),
+            onclick: () => pick(code),
+        }, h('span.lang-text', h('b', title), sub ? h('span.muted', sub) : null), own === code ? icon('check') : null);
+
+        const list = h('div.lang-list',
+            opt('', _t('Domyślny restauracji'), languageName(I18N.default)),
+            ...(I18N.languages || []).map((l) => opt(l.code, l.native, l.native !== l.name ? l.name : ''))
+        );
+        const modalApi = {};
+        const p = modal({
+            title: _t('Język interfejsu'),
+            guard: false,
+            body: h('div', h('p.muted.lang-hint', _t('Zmienia język tylko dla Ciebie, na każdym urządzeniu, na którym się logujesz.')), list),
+            actions: [{ label: _t('Anuluj'), kind: 'ghost', value: null }],
+            onOpen: (api) => { modalApi.close = api.close; },
+        });
+        const code = await p;
+        if (code === null || code === undefined || code === false || code === own) return;
+        try {
+            await act('set_language.php', { language: code }, { success: false });
+            window.location.reload();
+        } catch (e) { /* komunikat pokazał act() */ }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         startClock();
+        const chip = document.getElementById('user-chip');
+        if (chip) chip.addEventListener('click', openLanguagePicker);
     });
 })();

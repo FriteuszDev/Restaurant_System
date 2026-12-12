@@ -14,8 +14,8 @@ if (!$item) {
     json_fail('Pozycja nie istnieje.', 404);
 }
 if ($item['item_status'] === 'claimed') {
-    $who = employee_full_name_by_id((int) $item['claimed_by']) ?? 'inny kucharz';
-    json_fail('To danie przygotowuje już: ' . $who . '.', 409);
+    $who = employee_full_name_by_id((int) $item['claimed_by']) ?? t('inny kucharz');
+    json_fail(t('To danie przygotowuje już: {0}.', [$who]), 409);
 }
 if ($item['item_status'] !== 'new') {
     json_fail('To danie jest już gotowe.', 409);

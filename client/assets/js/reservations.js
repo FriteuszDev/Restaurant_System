@@ -43,14 +43,14 @@
 
     function durLabel(min) {
         const hrs = Math.floor(min / 60), m = min % 60;
-        return (hrs ? hrs + ' h' : '') + (m ? ' ' + m + ' min' : '');
+        return (hrs ? hrs + ' h' : '') + (m ? _t(' {0} min', [m]) : '');
     }
 
     function prettyDate(date) {
         const d = toDate(date, '12:00');
         const t = today();
-        const rel = date === t ? 'Dziś' : date === dateStr(addMin(toDate(t, '12:00'), 1440)) ? 'Jutro' : '';
-        const txt = d.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+        const rel = date === t ? _t('Dziś') : date === dateStr(addMin(toDate(t, '12:00'), 1440)) ? _t('Jutro') : '';
+        const txt = d.toLocaleDateString(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long' });
         return rel ? rel + ', ' + txt : txt.charAt(0).toUpperCase() + txt.slice(1);
     }
 
@@ -73,10 +73,10 @@
         const s = start.getTime(), e = end.getTime();
         const clash = active(list).find((r) => r.table_id === tableId && r.reservation_id !== ignoreId
             && parseDate(r.starts_at).getTime() < e && parseDate(r.ends_at).getTime() > s);
-        if (clash) return { free: false, reason: 'rez. ' + hm(clash.starts_at) + '–' + hm(clash.ends_at), clash };
+        if (clash) return { free: false, reason: _t('rez. {0}–{1}', [hm(clash.starts_at), hm(clash.ends_at)]), clash };
         // Stolik zajęty teraz, a rezerwacja ma się zacząć za chwilę
         if (s <= serverNow() + 15 * 60000 && e > serverNow() && R.ctx.isBusyNow(tableId)) {
-            return { free: false, reason: 'teraz zajęty' };
+            return { free: false, reason: _t('teraz zajęty') };
         }
         return { free: true };
     }
@@ -157,17 +157,17 @@
 
         box.append(
             h('div.side-sec',
-                h('h4', icon('magnifying-glass'), 'Znajdź wolny stolik'),
-                h('p', 'Na dzień: ', h('b#finder-day', prettyDate(R.date))),
-                h('div.field', h('label', 'Liczba osób'),
+                h('h4', icon('magnifying-glass'), _t('Znajdź wolny stolik')),
+                h('p', _t('Na dzień: '), h('b#finder-day', prettyDate(R.date))),
+                h('div.field', h('label', _t('Liczba osób')),
                     h('div.qty.qty-lg.qty-full',
                         h('button', { type: 'button', onclick: () => { f.guests = Math.max(1, f.guests - 1); guestsVal.textContent = f.guests; } }, icon('minus')),
                         guestsVal,
                         h('button', { type: 'button', onclick: () => { f.guests = Math.min(40, f.guests + 1); guestsVal.textContent = f.guests; } }, icon('plus')))),
                 h('div.finder-row',
-                    h('div.field', h('label', 'Godzina'), time),
-                    h('div.field', h('label', 'Na ile'), dur)),
-                h('button.btn.btn-primary.btn-block', { type: 'button', onclick: () => { f.time = time.value || f.time; runFinder(true); } }, icon('magnifying-glass'), 'Szukaj')
+                    h('div.field', h('label', _t('Godzina')), time),
+                    h('div.field', h('label', _t('Na ile')), dur)),
+                h('button.btn.btn-primary.btn-block', { type: 'button', onclick: () => { f.time = time.value || f.time; runFinder(true); } }, icon('magnifying-glass'), _t('Szukaj'))
             ),
             h('div.side-sec.finder-results#finder-results')
         );
@@ -179,7 +179,7 @@
         if (!f.time) return;
         const start = toDate(R.date, f.time), end = addMin(start, f.dur);
         if (end.getTime() <= serverNow()) {
-            f.results = { error: 'Ta godzina już minęła.' };
+            f.results = { error: _t('Ta godzina już minęła.') };
             renderFinderResults();
             return;
         }
@@ -208,29 +208,29 @@
         box.textContent = '';
         const res = R.finder.results;
         if (!res) {
-            box.appendChild(h('p.faint', 'Podaj liczbę osób i godzinę — pokażę wolne stoliki. Jeśli nie ma idealnego, zaproponuję większy.'));
+            box.appendChild(h('p.faint', _t('Podaj liczbę osób i godzinę — pokażę wolne stoliki. Jeśli nie ma idealnego, zaproponuję większy.')));
             return;
         }
         if (res.error) { box.appendChild(h('p.tk-warn', res.error)); return; }
 
         box.appendChild(h('h4', icon('list-check'), res.tables.length
             ? res.tables.length + ' ' + plural(res.tables.length, 'wolny stolik', 'wolne stoliki', 'wolnych stolików')
-            : 'Brak wolnych stolików'));
+            : _t('Brak wolnych stolików')));
         box.appendChild(h('p', timeStr(res.start) + '–' + timeStr(res.end) + ' · ' + res.guests + ' ' + plural(res.guests, 'osoba', 'osoby', 'osób')));
 
         if (!res.tables.length) {
             if (res.alternatives.length) {
-                box.appendChild(h('p', 'Wolne będą o:'));
+                box.appendChild(h('p', _t('Wolne będą o:')));
                 box.appendChild(h('div.chip-row', res.alternatives.map((t) => h('button.chip', { type: 'button', onclick: () => { R.finder.time = t; renderFinder(); runFinder(true); } }, t))));
             } else {
-                box.appendChild(h('p.faint', 'W tym dniu nie ma stolika dla tylu osób o zbliżonej porze. Spróbuj innego dnia albo połącz stoliki ręcznie.'));
+                box.appendChild(h('p.faint', _t('W tym dniu nie ma stolika dla tylu osób o zbliżonej porze. Spróbuj innego dnia albo połącz stoliki ręcznie.')));
             }
             return;
         }
 
         const list = h('div.finder-list');
         res.tables.forEach((t, i) => {
-            const tag = t.fit === 0 ? h('span.badge.badge-ok', 'Idealny') : h('span.badge.badge-warn', 'Większy · ' + t.chairs + ' miejsc');
+            const tag = t.fit === 0 ? h('span.badge.badge-ok', _t('Idealny')) : h('span.badge.badge-warn', _t('Większy · {0} miejsc', [t.chairs]));
             list.appendChild(h('button.finder-item', {
                 type: 'button', class: i === 0 ? 'is-best' : '',
                 onclick: () => openForm({ table_id: t.table_id, date: R.date, time: timeStr(res.start), dur: R.finder.dur, guests: res.guests }),
@@ -252,7 +252,7 @@
         box.textContent = '';
         const tables = R.ctx.tables();
         if (!tables.length) {
-            box.appendChild(h('div.empty', h('div.empty-icon', icon('chair')), h('h3', 'Brak stolików'), h('p', 'Dodaj stoliki w Konfiguracji → Sala i stoliki.')));
+            box.appendChild(h('div.empty', h('div.empty-icon', icon('chair')), h('h3', _t('Brak stolików')), h('p', _t('Dodaj stoliki w Konfiguracji → Sala i stoliki.'))));
             return;
         }
 
@@ -305,11 +305,11 @@
                     type: 'button',
                     class: 'is-' + r.status,
                     style: { left: left + 'px', width: Math.max(26, right - left - 2) + 'px' },
-                    title: hm(r.starts_at) + '–' + hm(r.ends_at) + ' · ' + r.guest_first + ' ' + r.guest_last + ' · ' + r.guests + ' os. · ' + r.phone,
+                    title: _t('{0}–{1} · {2} {3} · {4} os. · {5}', [hm(r.starts_at), hm(r.ends_at), r.guest_first, r.guest_last, r.guests, r.phone]),
                     onclick: () => openDetails(r),
                 },
                     h('b', hm(r.starts_at)),
-                    h('span', ' ' + r.guest_last + ' · ' + r.guests + ' os.')
+                    h('span', _t(' {0} · {1} os.', [r.guest_last, r.guests]))
                 ));
             });
             if (ghost && ghostIds.has(t.table_id)) {
@@ -318,10 +318,10 @@
                     type: 'button',
                     style: { left: left + 'px', width: (right - left - 2) + 'px' },
                     onclick: () => openForm({ table_id: t.table_id, date: R.date, time: timeStr(ghost.start), dur: R.finder.dur, guests: ghost.guests }),
-                }, icon('plus'), ' Zarezerwuj'));
+                }, icon('plus'), _t(' Zarezerwuj')));
             }
             grid.appendChild(h('div.tl-row', { dataset: { table: String(t.table_id) } },
-                h('div.tl-label', h('span.pt-num', t.table_number), h('span.faint', t.chairs + ' os.')),
+                h('div.tl-label', h('span.pt-num', t.table_number), h('span.faint', _t('{0} os.', [t.chairs]))),
                 track
             ));
         });
@@ -352,10 +352,10 @@
     /* ---------- Lista ---------- */
 
     const STATUS = {
-        booked: ['Zarezerwowany', 'badge-accent'],
-        seated: ['Goście przy stoliku', 'badge-info'],
-        done: ['Zakończona', ''],
-        noshow: ['Nie przyszli', 'badge-danger'],
+        booked: [_t('Zarezerwowany'), 'badge-accent'],
+        seated: [_t('Goście przy stoliku'), 'badge-info'],
+        done: [_t('Zakończona'), ''],
+        noshow: [_t('Nie przyszli'), 'badge-danger'],
     };
 
     function renderList() {
@@ -366,7 +366,7 @@
         const rows = R.list.filter((r) => !q || normalize(r.guest_first + ' ' + r.guest_last + ' ' + r.phone + ' ' + r.phone.replace(/\D/g, '')).includes(q));
         const count = $('#res-count');
         if (!rows.length) {
-            box.appendChild(h('div.empty', h('div.empty-icon', icon('calendar-xmark')), h('h3', R.list.length ? 'Nic nie znaleziono' : 'Brak rezerwacji'), h('p', R.list.length ? 'Zmień wyszukiwanie.' : 'Kliknij pusty fragment osi czasu albo „Nowa rezerwacja”.')));
+            box.appendChild(h('div.empty', h('div.empty-icon', icon('calendar-xmark')), h('h3', R.list.length ? _t('Nic nie znaleziono') : _t('Brak rezerwacji')), h('p', R.list.length ? _t('Zmień wyszukiwanie.') : _t('Kliknij pusty fragment osi czasu albo „Nowa rezerwacja”.'))));
             return;
         }
         rows.forEach((r) => {
@@ -403,7 +403,7 @@
         const endInfo = h('span.hint');
         const guestsVal = h('span.num', String(guests));
         const table = h('select.select');
-        const note = bindLabel(h('textarea.textarea', { maxLength: 255, placeholder: 'Np. urodziny, krzesełko dla dziecka, alergia' }, r ? (r.note || '') : ''), 255);
+        const note = bindLabel(h('textarea.textarea', { maxLength: 255, placeholder: _t('Np. urodziny, krzesełko dla dziecka, alergia') }, r ? (r.note || '') : ''), 255);
         const tableHint = h('span.hint');
 
         function times() {
@@ -414,16 +414,16 @@
         function fillTables() {
             const keep = table.value || (r ? String(r.table_id) : (pre.table_id ? String(pre.table_id) : ''));
             const { s, e } = times();
-            endInfo.textContent = time.value ? 'Do ' + timeStr(e) + (dateStr(e) !== date.value ? ' (następnego dnia)' : '') : '';
+            endInfo.textContent = time.value ? _t('Do {0}{1}', [timeStr(e), dateStr(e) !== date.value ? _t(' (następnego dnia)') : '']) : '';
             table.textContent = '';
             const all = R.ctx.tables().map((t) => Object.assign({}, t, isFree(t.table_id, s, e, dayList, r ? r.reservation_id : 0)));
             all.sort((a, b) => (b.free - a.free) || ((a.chairs >= guests ? 0 : 1) - (b.chairs >= guests ? 0 : 1)) || (a.chairs - b.chairs) || String(a.table_number).localeCompare(String(b.table_number), 'pl', { numeric: true }));
-            table.appendChild(h('option', { value: '' }, 'Wybierz stolik…'));
+            table.appendChild(h('option', { value: '' }, _t('Wybierz stolik…')));
             all.forEach((t) => {
-                let label = 'Stolik ' + t.table_number + ' · ' + t.chairs + ' miejsc · ' + t.floor_name;
+                let label = _t('Stolik {0} · {1} miejsc · {2}', [t.table_number, t.chairs, t.floor_name]);
                 if (!t.free) label += ' — ' + t.reason;
-                else if (t.chairs < guests) label += ' — za mały';
-                else if (t.chairs - guests >= 2) label += ' — większy';
+                else if (t.chairs < guests) label += _t(' — za mały');
+                else if (t.chairs - guests >= 2) label += _t(' — większy');
                 table.appendChild(h('option', { value: String(t.table_id), disabled: !t.free }, label));
             });
             const opt = [...table.options].find((o) => o.value === keep && !o.disabled);
@@ -432,7 +432,7 @@
                 // automatycznie najlepszy pasujący
                 const best = all.find((t) => t.free && t.chairs >= guests);
                 table.value = best ? String(best.table_id) : '';
-                if (keep && !opt) tableHint.textContent = 'Wybrany wcześniej stolik jest zajęty w tym czasie — zaproponowałem inny.';
+                if (keep && !opt) tableHint.textContent = _t('Wybrany wcześniej stolik jest zajęty w tym czasie — zaproponowałem inny.');
             }
             updateHint();
         }
@@ -440,7 +440,7 @@
         function updateHint() {
             const t = R.ctx.tables().find((x) => String(x.table_id) === table.value);
             if (!t) { if (!tableHint.textContent) tableHint.textContent = ''; return; }
-            tableHint.textContent = t.chairs < guests ? 'Uwaga: ten stolik ma tylko ' + t.chairs + ' miejsc.' : (t.chairs > guests ? 'Kompromis: stolik ' + t.chairs + '-osobowy dla ' + guests + ' ' + plural(guests, 'osoby', 'osób', 'osób') + '.' : '');
+            tableHint.textContent = t.chairs < guests ? _t('Uwaga: ten stolik ma tylko {0} miejsc.', [t.chairs]) : (t.chairs > guests ? _t('Kompromis: stolik {0}-osobowy dla {1} {2}.', [t.chairs, guests, plural(guests, 'osoby', 'osób', 'osób')]) : '');
         }
 
         [time, durSel].forEach((el) => el.addEventListener('change', fillTables));
@@ -454,31 +454,31 @@
         const changeGuests = (d) => { guests = Math.max(1, Math.min(40, guests + d)); guestsVal.textContent = guests; fillTables(); };
 
         return modal({
-            title: r ? 'Edytuj rezerwację' : 'Nowa rezerwacja',
+            title: r ? _t('Edytuj rezerwację') : _t('Nowa rezerwacja'),
             size: 'wide',
             body: h('div.form-grid.res-form',
-                h('div.field', h('label', 'Imię'), first),
-                h('div.field', h('label', 'Nazwisko'), last),
-                h('div.field', h('label', 'Telefon'), phone),
-                h('div.field', h('label', 'Liczba osób'), h('div.qty.qty-lg.qty-full',
+                h('div.field', h('label', _t('Imię')), first),
+                h('div.field', h('label', _t('Nazwisko')), last),
+                h('div.field', h('label', _t('Telefon')), phone),
+                h('div.field', h('label', _t('Liczba osób')), h('div.qty.qty-lg.qty-full',
                     h('button', { type: 'button', onclick: () => changeGuests(-1) }, icon('minus')), guestsVal,
                     h('button', { type: 'button', onclick: () => changeGuests(1) }, icon('plus')))),
-                h('div.field', h('label', 'Dzień'), date),
+                h('div.field', h('label', _t('Dzień')), date),
                 h('div.finder-row',
-                    h('div.field', h('label', 'Od godziny'), time),
-                    h('div.field', h('label', 'Na ile'), durSel, endInfo)),
-                h('div.field.span-2', h('label', 'Stolik'), table, tableHint),
-                h('div.field.span-2', h('label', 'Uwagi (opcjonalnie)'), note)
+                    h('div.field', h('label', _t('Od godziny')), time),
+                    h('div.field', h('label', _t('Na ile')), durSel, endInfo)),
+                h('div.field.span-2', h('label', _t('Stolik')), table, tableHint),
+                h('div.field.span-2', h('label', _t('Uwagi (opcjonalnie)')), note)
             ),
             actions: [
-                { label: 'Anuluj', kind: 'ghost', value: null },
-                { label: r ? 'Zapisz zmiany' : 'Zarezerwuj', kind: 'primary', icon: 'calendar-check', handler: async () => {
-                    if (!validate([[first, 'name', 'Imię'], [last, 'name', 'Nazwisko'], [phone, 'phone']])) return false;
-                    if (!date.value) return invalid(date, 'Wybierz dzień.');
-                    if (!time.value) return invalid(time, 'Wybierz godzinę.');
-                    if (!table.value) return invalid(table, 'Wybierz stolik.');
+                { label: _t('Anuluj'), kind: 'ghost', value: null },
+                { label: r ? _t('Zapisz zmiany') : _t('Zarezerwuj'), kind: 'primary', icon: 'calendar-check', handler: async () => {
+                    if (!validate([[first, 'name', _t('Imię')], [last, 'name', _t('Nazwisko')], [phone, 'phone']])) return false;
+                    if (!date.value) return invalid(date, _t('Wybierz dzień.'));
+                    if (!time.value) return invalid(time, _t('Wybierz godzinę.'));
+                    if (!table.value) return invalid(table, _t('Wybierz stolik.'));
                     const { s, e } = times();
-                    if (!r && e.getTime() <= serverNow()) return invalid(time, 'Ta godzina już minęła.');
+                    if (!r && e.getTime() <= serverNow()) return invalid(time, _t('Ta godzina już minęła.'));
                     try {
                         const res = await act('save_reservation.php', {
                             reservation_id: r ? r.reservation_id : 0,
@@ -512,14 +512,14 @@
 
         const actions = [];
         if (r.status === 'booked') {
-            actions.push({ label: 'Usuń', kind: 'soft-danger', icon: 'trash-can', value: 'delete' });
-            if (minsTo < 0) actions.push({ label: 'Nie przyszli', kind: 'ghost', value: 'noshow' });
-            actions.push({ label: 'Edytuj', kind: '', icon: 'pen', value: 'edit' });
-            if (isToday && parseDate(r.ends_at) > serverNow()) actions.push({ label: minsTo > 15 ? 'Usadź teraz' : 'Goście przyszli', kind: 'primary', icon: 'chair', value: 'seat' });
+            actions.push({ label: _t('Usuń'), kind: 'soft-danger', icon: 'trash-can', value: 'delete' });
+            if (minsTo < 0) actions.push({ label: _t('Nie przyszli'), kind: 'ghost', value: 'noshow' });
+            actions.push({ label: _t('Edytuj'), kind: '', icon: 'pen', value: 'edit' });
+            if (isToday && parseDate(r.ends_at) > serverNow()) actions.push({ label: minsTo > 15 ? _t('Usadź teraz') : _t('Goście przyszli'), kind: 'primary', icon: 'chair', value: 'seat' });
         } else if (r.status === 'noshow' || r.status === 'done') {
-            actions.push({ label: 'Usuń z listy', kind: 'soft-danger', icon: 'trash-can', value: 'delete' });
+            actions.push({ label: _t('Usuń z listy'), kind: 'soft-danger', icon: 'trash-can', value: 'delete' });
         } else {
-            actions.push({ label: 'Edytuj', kind: '', icon: 'pen', value: 'edit' });
+            actions.push({ label: _t('Edytuj'), kind: '', icon: 'pen', value: 'edit' });
         }
 
         const choice = await modal({
@@ -527,14 +527,14 @@
             body: h('div.res-detail',
                 h('span.badge.' + (st[1] || 'x'), st[0]),
                 h('div.rd-grid',
-                    h('div', h('span', 'Kiedy'), h('b', prettyDate(r.starts_at.slice(0, 10)) + ', ' + hm(r.starts_at) + '–' + hm(r.ends_at))),
-                    h('div', h('span', 'Stolik'), h('b', 'Nr ' + r.table_number + ' · ' + r.floor_name + (t ? ' · ' + t.chairs + ' miejsc' : ''))),
-                    h('div', h('span', 'Liczba osób'), h('b', String(r.guests))),
-                    h('div', h('span', 'Telefon'), h('a.rd-phone', { href: 'tel:' + r.phone.replace(/[^\d+]/g, '') }, icon('phone'), ' ' + r.phone))
+                    h('div', h('span', _t('Kiedy')), h('b', prettyDate(r.starts_at.slice(0, 10)) + ', ' + hm(r.starts_at) + '–' + hm(r.ends_at))),
+                    h('div', h('span', _t('Stolik')), h('b', _t('Nr {0} · {1}{2}', [r.table_number, r.floor_name, t ? _t(' · {0} miejsc', [t.chairs]) : '']))),
+                    h('div', h('span', _t('Liczba osób')), h('b', String(r.guests))),
+                    h('div', h('span', _t('Telefon')), h('a.rd-phone', { href: 'tel:' + r.phone.replace(/[^\d+]/g, '') }, icon('phone'), ' ' + r.phone))
                 ),
                 r.note ? h('p.rd-note', icon('comment'), ' ' + r.note) : null,
-                r.status === 'booked' && minsTo > 15 && isToday ? h('p.hint', 'Do rezerwacji zostało ' + (minsTo >= 60 ? Math.floor(minsTo / 60) + ' h ' : '') + (minsTo % 60) + ' min. Jeśli goście przyszli wcześniej, kliknij „Usadź teraz” — stolik od razu będzie zajęty i przyjmie zamówienia.') : null,
-                r.created_by_name ? h('p.faint', 'Przyjął: ' + r.created_by_name) : null
+                r.status === 'booked' && minsTo > 15 && isToday ? h('p.hint', _t('Do rezerwacji zostało {0}{1} min. Jeśli goście przyszli wcześniej, kliknij „Usadź teraz” — stolik od razu będzie zajęty i przyjmie zamówienia.', [minsTo >= 60 ? Math.floor(minsTo / 60) + ' h ' : '', minsTo % 60])) : null,
+                r.created_by_name ? h('p.faint', _t('Przyjął: {0}', [r.created_by_name])) : null
             ),
             actions,
         });
@@ -544,11 +544,11 @@
             try { await act('seat_table.php', { table_id: r.table_id, reservation_id: r.reservation_id }); if (R.ctx.onSeated) R.ctx.onSeated(r.table_id); } catch (e) { /* */ }
         }
         if (choice === 'noshow') {
-            if (!(await confirm('Goście nie przyszli?', r.guest_first + ' ' + r.guest_last + ', ' + hm(r.starts_at) + '. Rezerwacja zostanie oznaczona jako niezrealizowana, a stolik zwolniony.', { ok: 'Nie przyszli' }))) return choice;
+            if (!(await confirm(_t('Goście nie przyszli?'), _t('{0} {1}, {2}. Rezerwacja zostanie oznaczona jako niezrealizowana, a stolik zwolniony.', [r.guest_first, r.guest_last, hm(r.starts_at)]), { ok: _t('Nie przyszli') }))) return choice;
             try { await act('reservation_status.php', { reservation_id: r.reservation_id, action: 'noshow' }); } catch (e) { /* */ }
         }
         if (choice === 'delete') {
-            const ok = await confirm('Usunąć rezerwację?', r.guest_first + ' ' + r.guest_last + ', ' + hm(r.starts_at) + ', stolik ' + r.table_number + '. Tego nie da się cofnąć.', { ok: 'Usuń', kind: 'danger', icon: 'trash-can' });
+            const ok = await confirm(_t('Usunąć rezerwację?'), _t('{0} {1}, {2}, stolik {3}. Tego nie da się cofnąć.', [r.guest_first, r.guest_last, hm(r.starts_at), r.table_number]), { ok: _t('Usuń'), kind: 'danger', icon: 'trash-can' });
             if (ok) { try { await act('reservation_status.php', { reservation_id: r.reservation_id, action: 'delete' }); } catch (e) { /* */ } }
         }
         return choice;

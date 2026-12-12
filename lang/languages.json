@@ -1,0 +1,149 @@
+[
+ {
+  "code": "pl",
+  "name": "Polish",
+  "native": "Polski",
+  "dir": "ltr",
+  "locale": "pl-PL-u-nu-latn"
+ },
+ {
+  "code": "en",
+  "name": "English",
+  "native": "English",
+  "dir": "ltr",
+  "locale": "en-US-u-nu-latn"
+ },
+ {
+  "code": "zh",
+  "name": "Chinese (Simplified)",
+  "native": "中文（简体）",
+  "dir": "ltr",
+  "locale": "zh-CN-u-nu-latn"
+ },
+ {
+  "code": "hi",
+  "name": "Hindi",
+  "native": "हिन्दी",
+  "dir": "ltr",
+  "locale": "hi-IN-u-nu-latn"
+ },
+ {
+  "code": "es",
+  "name": "Spanish",
+  "native": "Español",
+  "dir": "ltr",
+  "locale": "es-ES-u-nu-latn"
+ },
+ {
+  "code": "ar",
+  "name": "Arabic",
+  "native": "العربية",
+  "dir": "rtl",
+  "locale": "ar-EG-u-nu-latn"
+ },
+ {
+  "code": "fr",
+  "name": "French",
+  "native": "Français",
+  "dir": "ltr",
+  "locale": "fr-FR-u-nu-latn"
+ },
+ {
+  "code": "bn",
+  "name": "Bengali",
+  "native": "বাংলা",
+  "dir": "ltr",
+  "locale": "bn-BD-u-nu-latn"
+ },
+ {
+  "code": "pt",
+  "name": "Portuguese",
+  "native": "Português",
+  "dir": "ltr",
+  "locale": "pt-BR-u-nu-latn"
+ },
+ {
+  "code": "ru",
+  "name": "Russian",
+  "native": "Русский",
+  "dir": "ltr",
+  "locale": "ru-RU-u-nu-latn"
+ },
+ {
+  "code": "ur",
+  "name": "Urdu",
+  "native": "اردو",
+  "dir": "rtl",
+  "locale": "ur-PK-u-nu-latn"
+ },
+ {
+  "code": "id",
+  "name": "Indonesian",
+  "native": "Bahasa Indonesia",
+  "dir": "ltr",
+  "locale": "id-ID-u-nu-latn"
+ },
+ {
+  "code": "de",
+  "name": "German",
+  "native": "Deutsch",
+  "dir": "ltr",
+  "locale": "de-DE-u-nu-latn"
+ },
+ {
+  "code": "ja",
+  "name": "Japanese",
+  "native": "日本語",
+  "dir": "ltr",
+  "locale": "ja-JP-u-nu-latn"
+ },
+ {
+  "code": "sw",
+  "name": "Swahili",
+  "native": "Kiswahili",
+  "dir": "ltr",
+  "locale": "sw-KE-u-nu-latn"
+ },
+ {
+  "code": "mr",
+  "name": "Marathi",
+  "native": "मराठी",
+  "dir": "ltr",
+  "locale": "mr-IN-u-nu-latn"
+ },
+ {
+  "code": "te",
+  "name": "Telugu",
+  "native": "తెలుగు",
+  "dir": "ltr",
+  "locale": "te-IN-u-nu-latn"
+ },
+ {
+  "code": "tr",
+  "name": "Turkish",
+  "native": "Türkçe",
+  "dir": "ltr",
+  "locale": "tr-TR-u-nu-latn"
+ },
+ {
+  "code": "ta",
+  "name": "Tamil",
+  "native": "தமிழ்",
+  "dir": "ltr",
+  "locale": "ta-IN-u-nu-latn"
+ },
+ {
+  "code": "vi",
+  "name": "Vietnamese",
+  "native": "Tiếng Việt",
+  "dir": "ltr",
+  "locale": "vi-VN-u-nu-latn"
+ },
+ {
+  "code": "ko",
+  "name": "Korean",
+  "native": "한국어",
+  "dir": "ltr",
+  "locale": "ko-KR-u-nu-latn"
+ }
+]

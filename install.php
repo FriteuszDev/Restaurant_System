@@ -170,6 +170,9 @@ function run_install(): void
         return;
     }
     require_once $dbFile;
+    if (is_file(dirname($dbFile) . '/i18n.php')) {
+        require_once dirname($dbFile) . '/i18n.php';
+    }
     $cfg = DB_CONFIG;
     $dbName = $cfg['name'];
 
@@ -255,7 +258,7 @@ function run_install(): void
         'settings' => ['setting_key', 'setting_value', 'restaurant_logo'],
         'current_logo' => ['id', 'filename'],
         'grades' => array_merge(['grade_id', 'grade_name'], ['config_access', 'chef_access', 'waiter_access', 'delete_dishes', 'edit_dishes', 'add_dishes', 'delete_employees', 'edit_employees', 'add_employees', 'delete_grades', 'edit_grades', 'add_grades', 'edit_tables', 'manage_settings']),
-        'employees' => ['employee_id', 'employee_name', 'employee_surname', 'employee_password', 'grade_id'],
+        'employees' => ['employee_id', 'employee_name', 'employee_surname', 'employee_password', 'grade_id', 'language'],
         'floors' => ['floor_id', 'floor_name', 'sort_order', 'layout_json', 'layout_rev'],
         'restaurant_tables' => ['table_id', 'floor_id', 'table_number', 'chairs', 'status', 'pos_x', 'pos_y', 'width', 'height', 'shape', 'rotation', 'occupied_since', 'occupied_reservation'],
         'menu_categories' => ['category_id', 'category_name'],
@@ -365,6 +368,26 @@ function run_install(): void
         step('warn', 'Folder uploads', 'Problem z: ' . implode(', ', $problems) . '. Zdjęcia dań i logo nie będą się zapisywać.');
     } else {
         step('ok', 'Folder uploads', 'Gotowy do zapisu zdjęć i logo.');
+    }
+
+    /* ---- 8b. Języki ---- */
+    $langList = function_exists('language_list') ? language_list() : [];
+    if (count($langList) <= 1) {
+        step('warn', 'Języki', 'Brak folderu lang/ lub pliku lang/languages.json - system działa tylko po polsku.');
+    } else {
+        $defLang = (string) ($pdo->query("SELECT setting_value FROM settings WHERE setting_key = 'language'")->fetchColumn() ?: 'pl');
+        if (!language_exists($defLang)) {
+            $pdo->prepare("UPDATE settings SET setting_value = 'pl' WHERE setting_key = 'language'")->execute();
+            $defLang = 'pl';
+        }
+        // pracownicy z językiem, którego plik usunięto -> domyślny
+        $bad = 0;
+        foreach ($pdo->query('SELECT DISTINCT language FROM employees WHERE language IS NOT NULL')->fetchAll(PDO::FETCH_COLUMN) as $code) {
+            if (!language_exists((string) $code)) {
+                $bad += $pdo->prepare('UPDATE employees SET language = NULL WHERE language = :l')->execute([':l' => $code]) ? 1 : 0;
+            }
+        }
+        step('ok', 'Języki', count($langList) . ' języków, domyślny: ' . $defLang . ($bad ? ' (poprawiono nieznane języki pracowników)' : '') . '.');
     }
 
     /* ---- 9. Odśwież otwarte panele ---- */

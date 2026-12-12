@@ -55,11 +55,11 @@
         }
         if (S.section === 'grades' && gradesDirty()) {
             const choice = await modal({
-                title: 'Niezapisane uprawnienia',
-                body: 'Masz ' + changeCount() + ' ' + plural(changeCount(), 'niezapisaną zmianę', 'niezapisane zmiany', 'niezapisanych zmian') + ' w stanowiskach. Co zrobić przed przejściem dalej?',
+                title: _t('Niezapisane uprawnienia'),
+                body: _t('Masz {0} {1} w stanowiskach. Co zrobić przed przejściem dalej?', [changeCount(), plural(changeCount(), 'niezapisaną zmianę', 'niezapisane zmiany', 'niezapisanych zmian')]),
                 actions: [
-                    { label: 'Odrzuć zmiany', kind: 'ghost', value: 'discard' },
-                    { label: 'Zapisz', kind: 'primary', icon: 'floppy-disk', value: 'save' },
+                    { label: _t('Odrzuć zmiany'), kind: 'ghost', value: 'discard' },
+                    { label: _t('Zapisz'), kind: 'primary', icon: 'floppy-disk', value: 'save' },
                 ],
             });
             if (choice === 'save' && !(await saveGrades())) { history.replaceState(null, '', '#grades'); return; }
@@ -117,18 +117,18 @@
     function viewMenu() {
         const { dishes, categories } = S.data;
         const wrap = h('section.sec');
-        wrap.appendChild(sectionHead('Menu', dishes.length + ' ' + plural(dishes.length, 'danie', 'dania', 'dań') + ' w ' + categories.length + ' ' + plural(categories.length, 'kategorii', 'kategoriach', 'kategoriach'),
-            CAN.add_dishes ? h('button.btn.btn-primary', { type: 'button', onclick: () => dishForm(null) }, icon('plus'), 'Dodaj danie') : noPerm('Brak uprawnień do dodawania')
+        wrap.appendChild(sectionHead(_t('Menu'), _t('{0} {1} w {2} {3}', [dishes.length, plural(dishes.length, 'danie', 'dania', 'dań'), categories.length, plural(categories.length, 'kategorii', 'kategoriach', 'kategoriach')]),
+            CAN.add_dishes ? h('button.btn.btn-primary', { type: 'button', onclick: () => dishForm(null) }, icon('plus'), _t('Dodaj danie')) : noPerm(_t('Brak uprawnień do dodawania'))
         ));
 
-        const search = h('input.input', { type: 'search', placeholder: 'Szukaj w menu…', value: S.menuQuery });
+        const search = h('input.input', { type: 'search', placeholder: _t('Szukaj w menu…'), value: S.menuQuery });
         search.addEventListener('input', () => { S.menuQuery = search.value; drawList(); });
         const chips = h('div.chip-row');
         const mkChip = (id, label, n) => h('button.chip', { type: 'button', class: S.menuCat === id ? 'is-active' : '', onclick: () => { S.menuCat = id; render(false); } }, label, h('span.count', String(n)));
-        chips.appendChild(mkChip('all', 'Wszystko', dishes.length));
+        chips.appendChild(mkChip('all', _t('Wszystko'), dishes.length));
         categories.forEach((c) => chips.appendChild(mkChip(c.category_id, c.category_name, dishes.filter((d) => d.category_id === c.category_id).length)));
         const uncategorized = dishes.filter((d) => !d.category_id).length;
-        if (uncategorized) chips.appendChild(mkChip('none', 'Bez kategorii', uncategorized));
+        if (uncategorized) chips.appendChild(mkChip('none', _t('Bez kategorii'), uncategorized));
 
         wrap.appendChild(h('div.toolbar', h('label.input-icon.tb-search', icon('magnifying-glass'), search), chips));
 
@@ -144,18 +144,18 @@
             if (q) items = items.filter((d) => normalize(d.dish_name + ' ' + d.dish_desc + ' ' + (d.category_name || '')).includes(q));
 
             if (!dishes.length) {
-                list.appendChild(h('div.empty', h('div.empty-icon', icon('utensils')), h('h3', 'Menu jest puste'), h('p', 'Dodaj pierwsze danie — od razu pojawi się u kelnerów.'),
-                    CAN.add_dishes ? h('button.btn.btn-primary', { type: 'button', onclick: () => dishForm(null) }, icon('plus'), 'Dodaj danie') : null));
+                list.appendChild(h('div.empty', h('div.empty-icon', icon('utensils')), h('h3', _t('Menu jest puste')), h('p', _t('Dodaj pierwsze danie — od razu pojawi się u kelnerów.')),
+                    CAN.add_dishes ? h('button.btn.btn-primary', { type: 'button', onclick: () => dishForm(null) }, icon('plus'), _t('Dodaj danie')) : null));
                 return;
             }
             if (!items.length) {
-                list.appendChild(h('div.empty', h('div.empty-icon', icon('magnifying-glass')), h('h3', 'Nic nie znaleziono')));
+                list.appendChild(h('div.empty', h('div.empty-icon', icon('magnifying-glass')), h('h3', _t('Nic nie znaleziono'))));
                 return;
             }
 
             const groups = new Map();
             items.forEach((d) => {
-                const k = d.category_name || 'Bez kategorii';
+                const k = d.category_name || _t('Bez kategorii');
                 if (!groups.has(k)) groups.set(k, []);
                 groups.get(k).push(d);
             });
@@ -168,8 +168,8 @@
                         h('div.dr-text', h('b', d.dish_name), d.dish_desc ? h('span.muted', d.dish_desc) : null),
                         h('span.dr-price.num', money(d.dish_price)),
                         h('div.dr-acts',
-                            CAN.edit_dishes ? h('button.icon-btn', { type: 'button', title: 'Edytuj', onclick: () => dishForm(d) }, icon('pen')) : null,
-                            CAN.delete_dishes ? h('button.icon-btn', { type: 'button', title: 'Usuń', onclick: () => deleteDish(d) }, icon('trash-can')) : null
+                            CAN.edit_dishes ? h('button.icon-btn', { type: 'button', title: _t('Edytuj'), onclick: () => dishForm(d) }, icon('pen')) : null,
+                            CAN.delete_dishes ? h('button.icon-btn', { type: 'button', title: _t('Usuń'), onclick: () => deleteDish(d) }, icon('trash-can')) : null
                         )
                     ));
                 });
@@ -181,7 +181,7 @@
     }
 
     function categorySelect(selected) {
-        const sel = h('select.select', { name: 'category_id' }, h('option', { value: '0' }, 'Bez kategorii'));
+        const sel = h('select.select', { name: 'category_id' }, h('option', { value: '0' }, _t('Bez kategorii')));
         S.data.categories.forEach((c) => sel.appendChild(h('option', { value: String(c.category_id), selected: c.category_id === selected }, c.category_name)));
         return sel;
     }
@@ -190,21 +190,21 @@
         const name = bindLabel(h('input.input', { name: 'dish_name', maxLength: 100, value: d ? d.dish_name : '', required: true, autofocus: true }), 100);
         const price = bindPrice(h('input.input.num', { name: 'dish_price', value: d ? String(d.dish_price).replace('.', ',') : '', placeholder: '0,00' }));
         const cat = categorySelect(d ? d.category_id : (typeof S.menuCat === 'number' ? S.menuCat : null));
-        const desc = h('textarea.textarea', { name: 'dish_desc', maxLength: 500, placeholder: 'Skład, gramatura, alergeny…' }, d ? d.dish_desc : '');
+        const desc = h('textarea.textarea', { name: 'dish_desc', maxLength: 500, placeholder: _t('Skład, gramatura, alergeny…') }, d ? d.dish_desc : '');
         bindLabel(desc, 500);
         const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true });
         let removeImage = false;
         const preview = h('div.img-drop', { class: d && d.image ? 'has-img' : '', style: d && d.image ? { backgroundImage: `url("${asset(d.image)}")` } : {} },
-            h('span.img-drop-txt', icon('image'), ' Zdjęcie (opcjonalnie)'),
+            h('span.img-drop-txt', icon('image'), _t(' Zdjęcie (opcjonalnie)')),
         );
         const removeBtn = h('button.btn.btn-ghost.btn-sm', { type: 'button', hidden: !(d && d.image), onclick: () => {
             removeImage = true; file.value = ''; preview.style.backgroundImage = ''; preview.classList.remove('has-img'); removeBtn.hidden = true;
-        } }, icon('xmark'), 'Usuń zdjęcie');
+        } }, icon('xmark'), _t('Usuń zdjęcie'));
         preview.addEventListener('click', () => file.click());
         file.addEventListener('change', () => {
             const f = file.files[0];
             if (!f) return;
-            if (f.size > 5 * 1024 * 1024) { toast('Zdjęcie może mieć maksymalnie 5 MB.', 'error'); file.value = ''; return; }
+            if (f.size > 5 * 1024 * 1024) { toast(_t('Zdjęcie może mieć maksymalnie 5 MB.'), 'error'); file.value = ''; return; }
             const url = URL.createObjectURL(f);
             preview.style.backgroundImage = `url("${url}")`;
             preview.classList.add('has-img');
@@ -213,18 +213,18 @@
         });
 
         modal({
-            title: d ? 'Edytuj danie' : 'Nowe danie',
+            title: d ? _t('Edytuj danie') : _t('Nowe danie'),
             body: h('div.form-grid',
-                h('div.field.span-2', h('label', 'Nazwa'), name),
-                h('div.field', h('label', 'Cena (zł)'), price),
-                h('div.field', h('label', 'Kategoria'), cat),
-                h('div.field.span-2', h('label', 'Opis'), desc),
+                h('div.field.span-2', h('label', _t('Nazwa')), name),
+                h('div.field', h('label', _t('Cena (zł)')), price),
+                h('div.field', h('label', _t('Kategoria')), cat),
+                h('div.field.span-2', h('label', _t('Opis')), desc),
                 h('div.field.span-2', preview, file, removeBtn)
             ),
             actions: [
-                { label: 'Anuluj', kind: 'ghost', value: null },
-                { label: d ? 'Zapisz' : 'Dodaj danie', kind: 'primary', icon: 'check', handler: async () => {
-                    if (!validate([[name, 'label', 'Nazwa dania', 2, 100], [price, 'price']])) return false;
+                { label: _t('Anuluj'), kind: 'ghost', value: null },
+                { label: d ? _t('Zapisz') : _t('Dodaj danie'), kind: 'primary', icon: 'check', handler: async () => {
+                    if (!validate([[name, 'label', _t('Nazwa dania'), 2, 100], [price, 'price']])) return false;
                     const p = price.value.trim().replace(',', '.');
                     const fd = new FormData();
                     if (d) fd.append('dish_id', d.dish_id);
@@ -247,7 +247,7 @@
     }
 
     async function deleteDish(d) {
-        if (!(await confirm('Usunąć „' + d.dish_name + '”?', 'Danie zniknie z menu. Rachunki, na których już jest, pozostaną bez zmian.', { ok: 'Usuń', kind: 'danger', icon: 'trash-can' }))) return;
+        if (!(await confirm(_t('Usunąć „{0}”?', [d.dish_name]), _t('Danie zniknie z menu. Rachunki, na których już jest, pozostaną bez zmian.'), { ok: _t('Usuń'), kind: 'danger', icon: 'trash-can' }))) return;
         try { await act('delete_dish.php', { dish_id: d.dish_id }); refresh(['menu']); } catch (e) { /* */ }
     }
 
@@ -258,11 +258,11 @@
     function viewCategories() {
         const { categories, dishes } = S.data;
         const wrap = h('section.sec');
-        wrap.appendChild(sectionHead('Kategorie', 'Grupują dania w menu kelnera, np. Zupy, Dania główne, Napoje.',
-            CAN.add_dishes ? h('button.btn.btn-primary', { type: 'button', onclick: addCategory }, icon('plus'), 'Dodaj kategorię') : null));
+        wrap.appendChild(sectionHead(_t('Kategorie'), _t('Grupują dania w menu kelnera, np. Zupy, Dania główne, Napoje.'),
+            CAN.add_dishes ? h('button.btn.btn-primary', { type: 'button', onclick: addCategory }, icon('plus'), _t('Dodaj kategorię')) : null));
 
         if (!categories.length) {
-            wrap.appendChild(h('div.empty', h('div.empty-icon', icon('layer-group')), h('h3', 'Brak kategorii'), h('p', 'Dodaj pierwszą kategorię, np. „Zupy”.')));
+            wrap.appendChild(h('div.empty', h('div.empty-icon', icon('layer-group')), h('h3', _t('Brak kategorii')), h('p', _t('Dodaj pierwszą kategorię, np. „Zupy”.'))));
             return wrap;
         }
         const list = h('div.cat-grid');
@@ -271,8 +271,8 @@
             list.appendChild(h('div.cat-card.anim-pop', { style: { '--i': i } },
                 h('div.cc-text', h('b', c.category_name), h('span.muted', n + ' ' + plural(n, 'danie', 'dania', 'dań'))),
                 h('div.dr-acts',
-                    CAN.edit_dishes ? h('button.icon-btn', { type: 'button', title: 'Zmień nazwę', onclick: () => renameCategory(c) }, icon('pen')) : null,
-                    CAN.delete_dishes ? h('button.icon-btn', { type: 'button', title: 'Usuń', onclick: () => deleteCategory(c, n) }, icon('trash-can')) : null
+                    CAN.edit_dishes ? h('button.icon-btn', { type: 'button', title: _t('Zmień nazwę'), onclick: () => renameCategory(c) }, icon('pen')) : null,
+                    CAN.delete_dishes ? h('button.icon-btn', { type: 'button', title: _t('Usuń'), onclick: () => deleteCategory(c, n) }, icon('trash-can')) : null
                 )
             ));
         });
@@ -281,19 +281,19 @@
     }
 
     async function addCategory() {
-        const name = await prompt('Nowa kategoria', { label: 'Nazwa', placeholder: 'np. Desery', maxLength: 50, ok: 'Dodaj', validate: (v) => check.label(v, 'Nazwa kategorii', 2, 50) });
+        const name = await prompt(_t('Nowa kategoria'), { label: _t('Nazwa'), placeholder: _t('np. Desery'), maxLength: 50, ok: _t('Dodaj'), validate: (v) => check.label(v, _t('Nazwa kategorii'), 2, 50) });
         if (!name) return;
         try { await act('add_category.php', { category_name: name }); refresh(['categories', 'menu']); } catch (e) { /* */ }
     }
 
     async function renameCategory(c) {
-        const name = await prompt('Zmień nazwę kategorii', { label: 'Nazwa', value: c.category_name, maxLength: 50, validate: (v) => check.label(v, 'Nazwa kategorii', 2, 50) });
+        const name = await prompt(_t('Zmień nazwę kategorii'), { label: _t('Nazwa'), value: c.category_name, maxLength: 50, validate: (v) => check.label(v, _t('Nazwa kategorii'), 2, 50) });
         if (!name || name === c.category_name) return;
         try { await act('edit_category.php', { category_id: c.category_id, category_name: name }); refresh(['categories', 'menu']); } catch (e) { /* */ }
     }
 
     async function deleteCategory(c, n) {
-        if (!(await confirm('Usunąć kategorię „' + c.category_name + '”?', n ? n + ' ' + plural(n, 'danie trafi', 'dania trafią', 'dań trafi') + ' do „Bez kategorii”. Dania nie zostaną usunięte.' : 'Kategoria jest pusta.', { ok: 'Usuń', kind: 'danger' }))) return;
+        if (!(await confirm(_t('Usunąć kategorię „{0}”?', [c.category_name]), n ? _t('{0} {1} do „Bez kategorii”. Dania nie zostaną usunięte.', [n, plural(n, 'danie trafi', 'dania trafią', 'dań trafi')]) : _t('Kategoria jest pusta.'), { ok: _t('Usuń'), kind: 'danger' }))) return;
         try { await act('delete_category.php', { category_id: c.category_id }); refresh(['categories', 'menu']); } catch (e) { /* */ }
     }
 
@@ -304,24 +304,24 @@
     function viewEmployees() {
         const { employees } = S.data;
         const wrap = h('section.sec');
-        wrap.appendChild(sectionHead('Pracownicy', employees.length + ' ' + plural(employees.length, 'osoba', 'osoby', 'osób') + ' może się logować do systemu.',
-            CAN.add_employees ? h('button.btn.btn-primary', { type: 'button', onclick: () => employeeForm(null) }, icon('user-plus'), 'Dodaj pracownika') : null));
+        wrap.appendChild(sectionHead(_t('Pracownicy'), _t('{0} {1} może się logować do systemu.', [employees.length, plural(employees.length, 'osoba', 'osoby', 'osób')]),
+            CAN.add_employees ? h('button.btn.btn-primary', { type: 'button', onclick: () => employeeForm(null) }, icon('user-plus'), _t('Dodaj pracownika')) : null));
 
         const card = h('div.card.table-card-wrap');
         const tbl = h('table.data-table',
-            h('thead', h('tr', h('th', 'Pracownik'), h('th', 'Stanowisko'), h('th', 'ID logowania'), h('th.actions', ''))),
+            h('thead', h('tr', h('th', _t('Pracownik')), h('th', _t('Stanowisko')), h('th', _t('ID logowania')), h('th.actions', ''))),
         );
         const tb = h('tbody');
         employees.forEach((e) => {
             const name = e.employee_name + ' ' + e.employee_surname;
             const me = e.employee_id === S.data.me;
             tb.appendChild(h('tr',
-                h('td', h('div.person', h('span.avatar', name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()), h('b', name), me ? h('span.badge.badge-accent', 'Ty') : null)),
+                h('td', h('div.person', h('span.avatar', name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()), h('b', name), me ? h('span.badge.badge-accent', _t('Ty')) : null)),
                 h('td', e.grade_name ? h('span.badge', e.grade_name) : h('span.faint', '—')),
                 h('td.num.muted', '#' + e.employee_id),
                 h('td.actions',
-                    CAN.edit_employees ? h('button.icon-btn', { type: 'button', title: 'Edytuj', onclick: () => employeeForm(e) }, icon('pen')) : null,
-                    CAN.delete_employees && !me ? h('button.icon-btn', { type: 'button', title: 'Usuń', onclick: () => deleteEmployee(e) }, icon('trash-can')) : null
+                    CAN.edit_employees ? h('button.icon-btn', { type: 'button', title: _t('Edytuj'), onclick: () => employeeForm(e) }, icon('pen')) : null,
+                    CAN.delete_employees && !me ? h('button.icon-btn', { type: 'button', title: _t('Usuń'), onclick: () => deleteEmployee(e) }, icon('trash-can')) : null
                 )
             ));
         });
@@ -336,21 +336,25 @@
         const surname = bindName(h('input.input', { maxLength: 50, value: e ? e.employee_surname : '' }));
         const grade = h('select.select');
         S.data.grades.forEach((g) => grade.appendChild(h('option', { value: String(g.grade_id), selected: e && e.grade_id === g.grade_id }, g.grade_name)));
-        const pw = h('input.input', { type: 'password', autocomplete: 'new-password', maxLength: 72, placeholder: e ? 'Zostaw puste, aby nie zmieniać' : '4-72 znaki' });
+        const pw = h('input.input', { type: 'password', autocomplete: 'new-password', maxLength: 72, placeholder: e ? _t('Zostaw puste, aby nie zmieniać') : _t('4-72 znaki') });
+        const defName = ((I18N.languages || []).find((l) => l.code === S.data.settings.language) || {}).native || S.data.settings.language;
+        const lang = h('select.select', h('option', { value: '' }, _t('Domyślny restauracji ({0})', [defName])));
+        (I18N.languages || []).forEach((l) => lang.appendChild(h('option', { value: l.code, selected: !!e && e.language === l.code }, l.native)));
 
         modal({
-            title: e ? 'Edytuj pracownika' : 'Nowy pracownik',
+            title: e ? _t('Edytuj pracownika') : _t('Nowy pracownik'),
             body: h('div.form-grid',
-                h('div.field', h('label', 'Imię'), name),
-                h('div.field', h('label', 'Nazwisko'), surname),
-                h('div.field.span-2', h('label', 'Stanowisko'), grade, h('span.hint', 'Stanowisko decyduje, do których paneli pracownik ma dostęp.')),
-                h('div.field.span-2', h('label', e ? 'Nowe hasło' : 'Hasło'), pw)
+                h('div.field', h('label', _t('Imię')), name),
+                h('div.field', h('label', _t('Nazwisko')), surname),
+                h('div.field.span-2', h('label', _t('Stanowisko')), grade, h('span.hint', _t('Stanowisko decyduje, do których paneli pracownik ma dostęp.'))),
+                h('div.field', h('label', e ? _t('Nowe hasło') : _t('Hasło')), pw),
+                h('div.field', h('label', _t('Język')), lang)
             ),
             actions: [
-                { label: 'Anuluj', kind: 'ghost', value: null },
-                { label: e ? 'Zapisz' : 'Dodaj', kind: 'primary', icon: 'check', handler: async () => {
-                    const data = { employee_name: name.value.trim(), employee_surname: surname.value.trim(), grade_id: grade.value, password: pw.value };
-                    if (!validate([[name, 'name', 'Imię'], [surname, 'name', 'Nazwisko'], [pw, 'password', !!e]])) return false;
+                { label: _t('Anuluj'), kind: 'ghost', value: null },
+                { label: e ? _t('Zapisz') : _t('Dodaj'), kind: 'primary', icon: 'check', handler: async () => {
+                    const data = { employee_name: name.value.trim(), employee_surname: surname.value.trim(), grade_id: grade.value, password: pw.value, language: lang.value };
+                    if (!validate([[name, 'name', _t('Imię')], [surname, 'name', _t('Nazwisko')], [pw, 'password', !!e]])) return false;
                     if (e) data.employee_id = e.employee_id;
                     try { await act(e ? 'edit_employee.php' : 'add_employee.php', data); refresh(['employees']); return true; } catch (er) { return false; }
                 } },
@@ -359,7 +363,7 @@
     }
 
     async function deleteEmployee(e) {
-        if (!(await confirm('Usunąć ' + e.employee_name + ' ' + e.employee_surname + '?', 'Pracownik nie będzie mógł się zalogować. Historia jego zamówień zostanie zachowana.', { ok: 'Usuń', kind: 'danger', icon: 'user-minus' }))) return;
+        if (!(await confirm(_t('Usunąć {0} {1}?', [e.employee_name, e.employee_surname]), _t('Pracownik nie będzie mógł się zalogować. Historia jego zamówień zostanie zachowana.'), { ok: _t('Usuń'), kind: 'danger', icon: 'user-minus' }))) return;
         try { await act('delete_employee.php', { employee_id: e.employee_id }); refresh(['employees']); } catch (er) { /* */ }
     }
 
@@ -368,11 +372,11 @@
     /* ---------------------------------------------------------------- */
 
     const PERM_GROUPS = [
-        { title: 'Dostęp do paneli', icon: 'door-open', flags: ['waiter_access', 'chef_access', 'config_access'] },
-        { title: 'Menu', icon: 'utensils', flags: ['add_dishes', 'edit_dishes', 'delete_dishes'] },
-        { title: 'Pracownicy', icon: 'user-group', flags: ['add_employees', 'edit_employees', 'delete_employees'] },
-        { title: 'Stanowiska', icon: 'user-shield', flags: ['add_grades', 'edit_grades', 'delete_grades'] },
-        { title: 'Restauracja', icon: 'store', flags: ['edit_tables', 'manage_settings'] },
+        { title: _t('Dostęp do paneli'), icon: 'door-open', flags: ['waiter_access', 'chef_access', 'config_access'] },
+        { title: _t('Menu'), icon: 'utensils', flags: ['add_dishes', 'edit_dishes', 'delete_dishes'] },
+        { title: _t('Pracownicy'), icon: 'user-group', flags: ['add_employees', 'edit_employees', 'delete_employees'] },
+        { title: _t('Stanowiska'), icon: 'user-shield', flags: ['add_grades', 'edit_grades', 'delete_grades'] },
+        { title: _t('Restauracja'), icon: 'store', flags: ['edit_tables', 'manage_settings'] },
     ];
     const CONFIG_SUB = ['add_dishes', 'edit_dishes', 'delete_dishes', 'add_employees', 'edit_employees', 'delete_employees', 'add_grades', 'edit_grades', 'delete_grades', 'edit_tables', 'manage_settings'];
 
@@ -437,14 +441,14 @@
         grades.forEach((g) => { if (!G.draft[g.grade_id]) G.draft[g.grade_id] = Object.assign({}, g.flags); });
 
         const wrap = h('section.sec.has-savebar');
-        wrap.appendChild(sectionHead('Stanowiska i uprawnienia', 'Przełączaj uprawnienia, a potem kliknij „Zapisz zmiany”. Do tego czasu nic się nie zmienia.',
-            G.undo ? h('button.btn.btn-subtle', { type: 'button', onclick: undoLastSave, title: 'Przywróć uprawnienia sprzed ostatniego zapisu' }, icon('clock-rotate-left'), 'Cofnij ostatni zapis') : null,
-            CAN.add_grades ? h('button.btn.btn-primary', { type: 'button', onclick: addGrade }, icon('plus'), 'Dodaj stanowisko') : null));
+        wrap.appendChild(sectionHead(_t('Stanowiska i uprawnienia'), _t('Przełączaj uprawnienia, a potem kliknij „Zapisz zmiany”. Do tego czasu nic się nie zmienia.'),
+            G.undo ? h('button.btn.btn-subtle', { type: 'button', onclick: undoLastSave, title: _t('Przywróć uprawnienia sprzed ostatniego zapisu') }, icon('clock-rotate-left'), _t('Cofnij ostatni zapis')) : null,
+            CAN.add_grades ? h('button.btn.btn-primary', { type: 'button', onclick: addGrade }, icon('plus'), _t('Dodaj stanowisko')) : null));
 
         if (G.remote) {
             wrap.appendChild(h('div.planner-banner', icon('triangle-exclamation'),
-                h('span', 'Ktoś inny zmienił stanowiska w międzyczasie. Twoje zmiany nie są jeszcze zapisane.'), h('span.spacer'),
-                h('button.btn.btn-sm', { type: 'button', onclick: () => { discardGrades(); render(false); } }, 'Wczytaj aktualne')));
+                h('span', _t('Ktoś inny zmienił stanowiska w międzyczasie. Twoje zmiany nie są jeszcze zapisane.')), h('span.spacer'),
+                h('button.btn.btn-sm', { type: 'button', onclick: () => { discardGrades(); render(false); } }, _t('Wczytaj aktualne'))));
         }
 
         const mine = myGradeId();
@@ -456,11 +460,11 @@
             const card = h('article.grade-card.card', { style: { '--i': i }, class: (isDirty ? 'is-dirty ' : '') + (animateGrades ? 'anim-rise' : '') },
                 h('header.gc-head',
                     h('div',
-                        h('h3', g.grade_name, g.grade_id === mine ? h('span.badge.badge-accent', { style: { marginLeft: '8px' } }, 'Twoje') : null),
-                        h('span.muted', count + ' ' + plural(count, 'pracownik', 'pracowników', 'pracowników') + (isDirty ? ' · niezapisane' : ''))),
+                        h('h3', g.grade_name, g.grade_id === mine ? h('span.badge.badge-accent', { style: { marginLeft: '8px' } }, _t('Twoje')) : null),
+                        h('span.muted', count + ' ' + plural(count, 'pracownik', 'pracowników', 'pracowników') + (isDirty ? _t(' · niezapisane') : ''))),
                     h('div.dr-acts',
-                        CAN.edit_grades ? h('button.icon-btn', { type: 'button', title: 'Zmień nazwę', onclick: () => renameGrade(g) }, icon('pen')) : null,
-                        CAN.delete_grades ? h('button.icon-btn', { type: 'button', title: 'Usuń', onclick: () => deleteGrade(g, count) }, icon('trash-can')) : null
+                        CAN.edit_grades ? h('button.icon-btn', { type: 'button', title: _t('Zmień nazwę'), onclick: () => renameGrade(g) }, icon('pen')) : null,
+                        CAN.delete_grades ? h('button.icon-btn', { type: 'button', title: _t('Usuń'), onclick: () => deleteGrade(g, count) }, icon('trash-can')) : null
                     )
                 ),
                 permSwitches(flags, {
@@ -483,12 +487,12 @@
 
         const n = changeCount();
         wrap.appendChild(h('div.savebar', { class: n ? 'is-visible' : '' },
-            h('span.sb-info', icon('circle-exclamation'), n ? n + ' ' + plural(n, 'niezapisana zmiana', 'niezapisane zmiany', 'niezapisanych zmian') : 'Brak zmian'),
-            h('button.icon-btn', { type: 'button', title: 'Cofnij (Ctrl+Z)', disabled: !G.hist.length, onclick: gradesUndo }, icon('rotate-left')),
-            h('button.icon-btn', { type: 'button', title: 'Ponów (Ctrl+Y)', disabled: !G.future.length, onclick: gradesRedo }, icon('rotate-right')),
+            h('span.sb-info', icon('circle-exclamation'), n ? n + ' ' + plural(n, 'niezapisana zmiana', 'niezapisane zmiany', 'niezapisanych zmian') : _t('Brak zmian')),
+            h('button.icon-btn', { type: 'button', title: _t('Cofnij (Ctrl+Z)'), disabled: !G.hist.length, onclick: gradesUndo }, icon('rotate-left')),
+            h('button.icon-btn', { type: 'button', title: _t('Ponów (Ctrl+Y)'), disabled: !G.future.length, onclick: gradesRedo }, icon('rotate-right')),
             h('span.spacer'),
-            h('button.btn.btn-ghost', { type: 'button', disabled: !n, onclick: () => { discardGrades(); render(false); toast('Odrzucono zmiany.', 'info', { duration: 1800 }); } }, 'Odrzuć'),
-            h('button.btn.btn-primary', { type: 'button', disabled: !n, onclick: () => saveGrades() }, icon('floppy-disk'), 'Zapisz zmiany')
+            h('button.btn.btn-ghost', { type: 'button', disabled: !n, onclick: () => { discardGrades(); render(false); toast(_t('Odrzucono zmiany.'), 'info', { duration: 1800 }); } }, _t('Odrzuć')),
+            h('button.btn.btn-primary', { type: 'button', disabled: !n, onclick: () => saveGrades() }, icon('floppy-disk'), _t('Zapisz zmiany'))
         ));
         return wrap;
     }
@@ -533,16 +537,16 @@
             const gained = Object.keys(next).filter((f) => !own.flags[f] && next[f]);
             const lockout = lost.some((f) => f === 'edit_grades' || f === 'config_access');
             const ok = await modal({
-                title: 'Zmieniasz własne uprawnienia',
+                title: _t('Zmieniasz własne uprawnienia'),
                 body: h('div', { style: { display: 'flex', flexDirection: 'column', gap: '12px' } },
-                    h('p.modal-text', 'Stanowisko „' + own.grade_name + '” to Twoje stanowisko. Zmiany obejmą także Ciebie, a strona odświeży się po zapisaniu.'),
-                    lost.length ? h('div.perm-diff.is-lost', h('b', 'Stracisz:'), h('ul', lost.map((f) => h('li', labels[f] || f)))) : null,
-                    gained.length ? h('div.perm-diff.is-gained', h('b', 'Zyskasz:'), h('ul', gained.map((f) => h('li', labels[f] || f)))) : null,
-                    lockout ? h('p.tk-warn', icon('triangle-exclamation'), ' Bez uprawnienia „Edycja stanowisk” nie cofniesz tego sam — będzie to musiała zrobić inna osoba z tym uprawnieniem.') : null
+                    h('p.modal-text', _t('Stanowisko „{0}” to Twoje stanowisko. Zmiany obejmą także Ciebie, a strona odświeży się po zapisaniu.', [own.grade_name])),
+                    lost.length ? h('div.perm-diff.is-lost', h('b', _t('Stracisz:')), h('ul', lost.map((f) => h('li', labels[f] || f)))) : null,
+                    gained.length ? h('div.perm-diff.is-gained', h('b', _t('Zyskasz:')), h('ul', gained.map((f) => h('li', labels[f] || f)))) : null,
+                    lockout ? h('p.tk-warn', icon('triangle-exclamation'), _t(' Bez uprawnienia „Edycja stanowisk” nie cofniesz tego sam — będzie to musiała zrobić inna osoba z tym uprawnieniem.')) : null
                 ),
                 actions: [
-                    { label: 'Anuluj', kind: 'ghost', value: false },
-                    { label: 'Tak, zmień moje uprawnienia', kind: lost.length ? 'danger' : 'primary', value: true },
+                    { label: _t('Anuluj'), kind: 'ghost', value: false },
+                    { label: _t('Tak, zmień moje uprawnienia'), kind: lost.length ? 'danger' : 'primary', value: true },
                 ],
             });
             if (!ok) return false;
@@ -570,7 +574,7 @@
         render(false);
         toast('', 'ok', {
             duration: 9000,
-            html: h('span', 'Zapisano uprawnienia. ', G.undo ? h('button.toast-action', { type: 'button', onclick: (ev) => { ev.stopPropagation(); undoLastSave(); } }, 'Cofnij') : null),
+            html: h('span', _t('Zapisano uprawnienia. '), G.undo ? h('button.toast-action', { type: 'button', onclick: (ev) => { ev.stopPropagation(); undoLastSave(); } }, _t('Cofnij')) : null),
         });
         return true;
     }
@@ -592,7 +596,7 @@
         discardGrades();
         Live.poke(true);
         render(false);
-        toast('Przywrócono poprzednie uprawnienia.', 'ok');
+        toast(_t('Przywrócono poprzednie uprawnienia.'), 'ok');
     }
 
     function savedName(p) {
@@ -601,7 +605,7 @@
     }
 
     async function addGrade() {
-        const name = bindLabel(h('input.input', { maxLength: 50, placeholder: 'np. Kelner, Kucharz, Kierownik', autofocus: true }), 50);
+        const name = bindLabel(h('input.input', { maxLength: 50, placeholder: _t('np. Kelner, Kucharz, Kierownik'), autofocus: true }), 50);
         const flags = { waiter_access: true };
         const sw = permSwitches(flags, {
             disabledFor: (f) => !CAN[f],
@@ -615,13 +619,13 @@
             },
         });
         modal({
-            title: 'Nowe stanowisko',
+            title: _t('Nowe stanowisko'),
             size: 'wide',
-            body: h('div', { style: { display: 'flex', flexDirection: 'column', gap: '16px' } }, h('div.field', h('label', 'Nazwa'), name), sw),
+            body: h('div', { style: { display: 'flex', flexDirection: 'column', gap: '16px' } }, h('div.field', h('label', _t('Nazwa')), name), sw),
             actions: [
-                { label: 'Anuluj', kind: 'ghost', value: null },
-                { label: 'Dodaj stanowisko', kind: 'primary', icon: 'check', handler: async () => {
-                    if (!validate([[name, 'label', 'Nazwa stanowiska', 2, 50]])) return false;
+                { label: _t('Anuluj'), kind: 'ghost', value: null },
+                { label: _t('Dodaj stanowisko'), kind: 'primary', icon: 'check', handler: async () => {
+                    if (!validate([[name, 'label', _t('Nazwa stanowiska'), 2, 50]])) return false;
                     try { await act('add_grade.php', { grade_name: name.value.trim(), flags }); refresh(['grades', 'employees']); return true; } catch (e) { return false; }
                 } },
             ],
@@ -629,14 +633,14 @@
     }
 
     async function renameGrade(g) {
-        const name = await prompt('Nazwa stanowiska', { value: g.grade_name, maxLength: 50, label: 'Nazwa', validate: (v) => check.label(v, 'Nazwa stanowiska', 2, 50) });
+        const name = await prompt(_t('Nazwa stanowiska'), { value: g.grade_name, maxLength: 50, label: _t('Nazwa'), validate: (v) => check.label(v, _t('Nazwa stanowiska'), 2, 50) });
         if (!name || name === g.grade_name) return;
         try { await act('edit_grade.php', { grade_id: g.grade_id, grade_name: name, flags: g.flags }); refresh(['grades', 'employees']); } catch (e) { /* */ }
     }
 
     async function deleteGrade(g, count) {
-        if (count) { toast('Najpierw przenieś ' + count + ' ' + plural(count, 'pracownika', 'pracowników', 'pracowników') + ' na inne stanowisko.', 'error'); return; }
-        if (!(await confirm('Usunąć stanowisko „' + g.grade_name + '”?', 'Tego nie da się cofnąć.', { ok: 'Usuń', kind: 'danger' }))) return;
+        if (count) { toast(_t('Najpierw przenieś {0} {1} na inne stanowisko.', [count, plural(count, 'pracownika', 'pracowników', 'pracowników')]), 'error'); return; }
+        if (!(await confirm(_t('Usunąć stanowisko „{0}”?', [g.grade_name]), _t('Tego nie da się cofnąć.'), { ok: _t('Usuń'), kind: 'danger' }))) return;
         try { await act('delete_grade.php', { grade_id: g.grade_id }); refresh(['grades']); } catch (e) { /* */ }
     }
 
@@ -659,7 +663,7 @@
         loadAllFonts();
         const currentTheme = S.data.settings.theme;
         const wrap = h('section.sec');
-        wrap.appendChild(sectionHead('Wygląd', 'Wybrany motyw zmienia się od razu na wszystkich urządzeniach w restauracji.'));
+        wrap.appendChild(sectionHead(_t('Wygląd'), _t('Wybrany motyw zmienia się od razu na wszystkich urządzeniach w restauracji.')));
 
         const grid = h('div.theme-grid');
         APP.themes.forEach((t, i) => {
@@ -673,21 +677,21 @@
                 onclick: () => pickTheme(t),
             },
                 h('div.tp',
-                    h('div.tp-bar', h('span.tp-logo'), h('span.tp-title', 'Sala'), h('span.tp-pill')),
+                    h('div.tp-bar', h('span.tp-logo'), h('span.tp-title', _t('Sala')), h('span.tp-pill')),
                     h('div.tp-body',
                         h('div.tp-tables',
                             h('span.tp-t', '1'), h('span.tp-t.is-occ', '2'), h('span.tp-t.is-ready', '3'), h('span.tp-t.is-pay', '4')
                         ),
                         h('div.tp-side',
-                            h('span.tp-h', 'Rachunek'),
+                            h('span.tp-h', _t('Rachunek')),
                             h('span.tp-line'), h('span.tp-line.short'),
-                            h('span.tp-btn', 'Wyślij')
+                            h('span.tp-btn', _t('Wyślij'))
                         )
                     )
                 ),
                 h('div.tc-info',
                     h('div', h('b.tc-name', t.name), h('span.tc-desc', t.desc)),
-                    active ? h('span.tc-badge', icon('check'), 'Aktywny') : h('span.tc-mode', icon(t.dark ? 'moon' : 'sun'))
+                    active ? h('span.tc-badge', icon('check'), _t('Aktywny')) : h('span.tc-mode', icon(t.dark ? 'moon' : 'sun'))
                 )
             );
             grid.appendChild(card);
@@ -698,7 +702,7 @@
 
     async function pickTheme(t) {
         if (t.id === S.data.settings.theme) return;
-        const ok = await confirm('Włączyć motyw „' + t.name + '”?', 'Wygląd zmieni się od razu na wszystkich urządzeniach w restauracji. Możesz wrócić do poprzedniego w każdej chwili.', { ok: 'Włącz motyw' });
+        const ok = await confirm(_t('Włączyć motyw „{0}”?', [t.name]), _t('Wygląd zmieni się od razu na wszystkich urządzeniach w restauracji. Możesz wrócić do poprzedniego w każdej chwili.'), { ok: _t('Włącz motyw') });
         if (!ok) return;
         const prev = S.data.settings.theme;
         S.data.settings.theme = t.id;
@@ -706,7 +710,7 @@
         render(false);
         try {
             await api.post('update_setting.php', { key: 'theme', value: t.id });
-            toast('Motyw „' + t.name + '” włączony dla całej restauracji.', 'ok');
+            toast(_t('Motyw „{0}” włączony dla całej restauracji.', [t.name]), 'ok');
             Live.poke(true);
         } catch (e) {
             S.data.settings.theme = prev;
@@ -723,26 +727,26 @@
     function viewSettings() {
         const st = S.data.settings;
         const wrap = h('section.sec');
-        wrap.appendChild(sectionHead('Ustawienia restauracji', 'Nazwa i logo pojawiają się w nagłówku każdego panelu i na ekranie logowania.'));
+        wrap.appendChild(sectionHead(_t('Ustawienia restauracji'), _t('Nazwa i logo pojawiają się w nagłówku każdego panelu i na ekranie logowania.')));
 
         const nameIn = bindLabel(h('input.input', { value: st.restaurant_name, maxLength: 100 }), 100);
         const nameCard = h('div.card.card-pad.set-card',
-            h('div.set-text', h('h3', 'Nazwa restauracji'), h('p.muted', 'Np. „Bistro pod Lipą”.')),
+            h('div.set-text', h('h3', _t('Nazwa restauracji')), h('p.muted', _t('Np. „Bistro pod Lipą”.'))),
             h('div.set-ctrl', nameIn, h('button.btn.btn-primary', { type: 'button', onclick: async () => {
                 const v = nameIn.value.trim();
-                if (!validate([[nameIn, 'label', 'Nazwa restauracji', 2, 100]])) return;
+                if (!validate([[nameIn, 'label', _t('Nazwa restauracji'), 2, 100]])) return;
                 if (v === st.restaurant_name) return;
-                if (!(await confirm('Zmienić nazwę restauracji?', 'Nowa nazwa „' + v + '” pojawi się od razu na wszystkich urządzeniach i na ekranie logowania.', { ok: 'Zmień nazwę' }))) return;
+                if (!(await confirm(_t('Zmienić nazwę restauracji?'), _t('Nowa nazwa „{0}” pojawi się od razu na wszystkich urządzeniach i na ekranie logowania.', [v]), { ok: _t('Zmień nazwę') }))) return;
                 try { await act('update_setting.php', { key: 'restaurant_name', value: v }); refresh(['settings']); } catch (e) { /* */ }
-            } }, 'Zapisz'))
+            } }, _t('Zapisz')))
         );
 
         const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp,image/gif', hidden: true });
-        const logoBox = h('div.logo-box', st.logo ? h('img', { src: asset(st.logo), alt: 'Logo' }) : h('span.logo-empty', icon('image')));
+        const logoBox = h('div.logo-box', st.logo ? h('img', { src: asset(st.logo), alt: _t('Logo') }) : h('span.logo-empty', icon('image')));
         file.addEventListener('change', async () => {
             const f = file.files[0];
             if (!f) return;
-            if (f.size > 2 * 1024 * 1024) { toast('Logo może mieć maksymalnie 2 MB.', 'error'); return; }
+            if (f.size > 2 * 1024 * 1024) { toast(_t('Logo może mieć maksymalnie 2 MB.'), 'error'); return; }
             const fd = new FormData();
             fd.append('logo', f);
             try {
@@ -753,18 +757,33 @@
             } catch (e) { toast(e.message, 'error'); }
         });
         const logoCard = h('div.card.card-pad.set-card',
-            h('div.set-text', h('h3', 'Logo'), h('p.muted', 'Kwadratowy obrazek PNG, JPG lub WEBP, do 2 MB. Bez logo wyświetlany jest monogram z nazwy.')),
+            h('div.set-text', h('h3', _t('Logo')), h('p.muted', _t('Kwadratowy obrazek PNG, JPG lub WEBP, do 2 MB. Bez logo wyświetlany jest monogram z nazwy.'))),
             h('div.set-ctrl.logo-ctrl', logoBox,
                 h('div.logo-btns',
-                    h('button.btn', { type: 'button', onclick: () => file.click() }, icon('upload'), st.logo ? 'Zmień logo' : 'Wgraj logo'),
+                    h('button.btn', { type: 'button', onclick: () => file.click() }, icon('upload'), st.logo ? _t('Zmień logo') : _t('Wgraj logo')),
                     st.logo ? h('button.btn.btn-ghost', { type: 'button', onclick: async () => {
-                        if (!(await confirm('Usunąć logo?', 'Zamiast logo pojawi się monogram z nazwy restauracji.', { ok: 'Usuń', kind: 'danger' }))) return;
+                        if (!(await confirm(_t('Usunąć logo?'), _t('Zamiast logo pojawi się monogram z nazwy restauracji.'), { ok: _t('Usuń'), kind: 'danger' }))) return;
                         try { await act('upload_logo.php', { remove: '1' }); refresh(['settings']); } catch (e) { /* */ }
-                    } }, 'Usuń') : null
+                    } }, _t('Usuń')) : null
                 ), file)
         );
 
-        wrap.append(h('div.set-list', nameCard, logoCard));
+        // Język domyślny całej restauracji
+        const langSel = h('select.select');
+        (I18N.languages || []).forEach((l) => langSel.appendChild(h('option', { value: l.code, selected: l.code === st.language },
+            l.native + (l.native !== l.name ? ' — ' + l.name : ''))));
+        const langCard = h('div.card.card-pad.set-card',
+            h('div.set-text', h('h3', _t('Język')), h('p.muted', _t('Domyślny język dla wszystkich. Każdy pracownik może wybrać własny - klikając swoje imię w górnym pasku albo w Konfiguracji → Pracownicy.'))),
+            h('div.set-ctrl', langSel, h('button.btn.btn-primary', { type: 'button', onclick: async () => {
+                const v = langSel.value;
+                if (v === st.language) return;
+                const name = langSel.options[langSel.selectedIndex].textContent;
+                if (!(await confirm(_t('Zmienić język restauracji?'), _t('Wszyscy, którzy nie wybrali własnego języka, zobaczą system w języku: {0}. Otwarte strony odświeżą się same.', [name]), { ok: _t('Zmień język'), icon: 'language' }))) return;
+                try { await act('update_setting.php', { key: 'language', value: v }); } catch (e) { /* */ }
+            } }, _t('Zapisz')))
+        );
+
+        wrap.append(h('div.set-list', nameCard, logoCard, langCard));
         return wrap;
     }
 

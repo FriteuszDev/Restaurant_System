@@ -44,7 +44,7 @@ function assert_can_grant(array $me, array $flags, array $previous = []): void
         $wasOn = !empty($previous[$flag]);
         if ($value === 1 && !$wasOn && !can_grant_permission($me, $flag)) {
             $labels = grade_permission_labels();
-            json_fail('Nie możesz nadać uprawnienia, którego sam nie masz: ' . ($labels[$flag] ?? $flag) . '.', 403);
+            json_fail(t('Nie możesz nadać uprawnienia, którego sam nie masz: {0}.', [$labels[$flag] ?? $flag]), 403);
         }
     }
 }

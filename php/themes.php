@@ -53,7 +53,7 @@ function theme_list_for_js(): array
         $out[] = [
             'id' => $id,
             'name' => $t['name'],
-            'desc' => $t['desc'],
+            'desc' => t($t['desc']),
             'dark' => $t['dark'],
             'font_url' => theme_font_url($id),
         ];

@@ -6,8 +6,8 @@
     const date = document.getElementById('lb-date');
     const draw = () => {
         const now = new Date();
-        if (clock) clock.textContent = now.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
-        if (date) date.textContent = now.toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' });
+        if (clock) clock.textContent = now.toLocaleTimeString(I18N.locale, { hour: '2-digit', minute: '2-digit' });
+        if (date) date.textContent = now.toLocaleDateString(I18N.locale, { weekday: 'long', day: 'numeric', month: 'long' });
     };
     draw();
     setInterval(draw, 10000);
@@ -83,7 +83,7 @@
         try {
             const res = await fetch('../php/login.php', { method: 'POST', body: fd, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
             const data = await res.json().catch(() => null);
-            if (!res.ok || !data || !data.success) throw new Error((data && data.message) || 'Nie udało się zalogować.');
+            if (!res.ok || !data || !data.success) throw new Error((data && data.message) || _t('Nie udało się zalogować.'));
             document.body.classList.add('is-leaving');
             setTimeout(() => window.location.replace(data.redirect), 220);
         } catch (ex) {

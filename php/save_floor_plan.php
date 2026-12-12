@@ -95,17 +95,17 @@ $tables = [];
 foreach ($tablesIn as $t) {
     $number = trim((string) ($t['table_number'] ?? ''));
     if (!valid_table_number($number)) {
-        json_fail('Numer stolika „' . mb_substr($number, 0, 12) . '”: 1-10 znaków, tylko litery, cyfry, myślnik lub ukośnik.');
+        json_fail(t('Numer stolika „{0}”: 1-10 znaków, tylko litery, cyfry, myślnik lub ukośnik.', [mb_substr($number, 0, 12)]));
     }
     $key = mb_strtolower($number);
     if (isset($numbers[$key])) {
-        json_fail('Numer stolika „' . $number . '” powtarza się na tym piętrze.', 409);
+        json_fail(t('Numer stolika „{0}” powtarza się na tym piętrze.', [$number]), 409);
     }
     $numbers[$key] = true;
 
     $chairs = (int) ($t['chairs'] ?? 4);
     if ($chairs < 1 || $chairs > 24) {
-        json_fail('Stolik ' . $number . ': liczba miejsc od 1 do 24.');
+        json_fail(t('Stolik {0}: liczba miejsc od 1 do 24.', [$number]));
     }
 
     $id = (int) ($t['table_id'] ?? 0);
@@ -141,7 +141,7 @@ if ($toDelete) {
     $stmt->execute(array_values($toDelete));
     $busy = $stmt->fetchAll(PDO::FETCH_COLUMN);
     if ($busy) {
-        json_fail('Nie można usunąć stolików z otwartym rachunkiem: ' . implode(', ', $busy) . '.', 409);
+        json_fail(t('Nie można usunąć stolików z otwartym rachunkiem: {0}.', [implode(', ', $busy)]), 409);
     }
     $stmt = db()->prepare(
         "SELECT DISTINCT t.table_number FROM reservations r
@@ -151,7 +151,7 @@ if ($toDelete) {
     $stmt->execute(array_values($toDelete));
     $reserved = $stmt->fetchAll(PDO::FETCH_COLUMN);
     if ($reserved) {
-        json_fail('Te stoliki mają nadchodzące rezerwacje: ' . implode(', ', $reserved) . '. Najpierw przenieś lub usuń rezerwacje.', 409);
+        json_fail(t('Te stoliki mają nadchodzące rezerwacje: {0}. Najpierw przenieś lub usuń rezerwacje.', [implode(', ', $reserved)]), 409);
     }
 }
 

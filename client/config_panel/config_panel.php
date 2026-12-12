@@ -4,24 +4,24 @@ require_once __DIR__ . '/../../php/layout.php';
 $employee = require_panel_access('config_access');
 
 $sections = [
-    ['id' => 'menu', 'icon' => 'utensils', 'label' => 'Menu', 'show' => true],
-    ['id' => 'categories', 'icon' => 'layer-group', 'label' => 'Kategorie', 'show' => true],
-    ['id' => 'floor', 'icon' => 'map', 'label' => 'Sala i stoliki', 'show' => !empty($employee['edit_tables'])],
-    ['id' => 'employees', 'icon' => 'user-group', 'label' => 'Pracownicy', 'show' => true],
-    ['id' => 'grades', 'icon' => 'user-shield', 'label' => 'Stanowiska', 'show' => true],
-    ['id' => 'appearance', 'icon' => 'palette', 'label' => 'Wygląd', 'show' => !empty($employee['manage_settings'])],
-    ['id' => 'settings', 'icon' => 'gear', 'label' => 'Ustawienia', 'show' => !empty($employee['manage_settings'])],
+    ['id' => 'menu', 'icon' => 'utensils', 'label' => t('Menu'), 'show' => true],
+    ['id' => 'categories', 'icon' => 'layer-group', 'label' => t('Kategorie'), 'show' => true],
+    ['id' => 'floor', 'icon' => 'map', 'label' => t('Sala i stoliki'), 'show' => !empty($employee['edit_tables'])],
+    ['id' => 'employees', 'icon' => 'user-group', 'label' => t('Pracownicy'), 'show' => true],
+    ['id' => 'grades', 'icon' => 'user-shield', 'label' => t('Stanowiska'), 'show' => true],
+    ['id' => 'appearance', 'icon' => 'palette', 'label' => t('Wygląd'), 'show' => !empty($employee['manage_settings'])],
+    ['id' => 'settings', 'icon' => 'gear', 'label' => t('Ustawienia'), 'show' => !empty($employee['manage_settings'])],
 ];
 $sections = array_values(array_filter($sections, fn ($s) => $s['show']));
 
-render_head(restaurant_name() . ' · Konfiguracja', 'config', ['planner.css', 'config.css']);
+render_head(restaurant_name() . ' · ' . t('Konfiguracja'), 'config', ['planner.css', 'config.css']);
 ?>
 <body>
 <div class="app">
-    <?php render_topbar($employee, 'config', 'Konfiguracja'); ?>
+    <?php render_topbar($employee, 'config', t('Konfiguracja')); ?>
 
     <div class="config">
-        <nav class="cfg-nav" aria-label="Sekcje">
+        <nav class="cfg-nav" aria-label="<?= e(t('Sekcje')) ?>">
             <?php foreach ($sections as $s): ?>
             <a class="cfg-link" href="#<?= e($s['id']) ?>" data-section="<?= e($s['id']) ?>">
                 <i class="fa-solid fa-<?= e($s['icon']) ?>"></i><span><?= e($s['label']) ?></span>
@@ -29,7 +29,7 @@ render_head(restaurant_name() . ' · Konfiguracja', 'config', ['planner.css', 'c
             <?php endforeach; ?>
         </nav>
         <main class="cfg-main" id="cfg-main">
-            <div class="loading-row"><i class="fa-solid fa-circle-notch spin"></i> Wczytuję…</div>
+            <div class="loading-row"><i class="fa-solid fa-circle-notch spin"></i> <?= e(t('Wczytuję…')) ?></div>
         </main>
     </div>
 </div>

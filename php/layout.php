@@ -49,7 +49,8 @@ function render_head(string $title, string $panel, array $css = []): void
     }
     ?>
 <!DOCTYPE html>
-<html lang="pl" data-theme="<?= e($theme) ?>" data-panel="<?= e($panel) ?>">
+<?php $i18n = i18n_boot(); ?>
+<html lang="<?= e($i18n['lang']) ?>" dir="<?= e($i18n['dir']) ?>" data-theme="<?= e($theme) ?>" data-panel="<?= e($panel) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -64,6 +65,8 @@ function render_head(string $title, string $panel, array $css = []): void
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="<?= e(asset_url('css/themes.css')) ?>">
     <link rel="stylesheet" href="<?= e(asset_url('css/base.css')) ?>">
+    <script nonce="<?= e(csp_nonce()) ?>">window.I18N = <?= json_encode($i18n, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;</script>
+    <script src="<?= e(asset_url('js/i18n.js')) ?>"></script>
     <?php foreach ($css as $file): ?>
     <link rel="stylesheet" href="<?= e(asset_url('css/' . $file)) ?>">
     <?php endforeach; ?>
@@ -86,9 +89,9 @@ function render_brand_mark(string $class = 'brand-mark'): void
 function render_topbar(array $employee, string $active, string $subtitle = ''): void
 {
     $links = [
-        'waiter' => ['flag' => 'waiter_access', 'href' => 'client/waiter_panel/waiter_panel.php', 'icon' => 'fa-bell-concierge', 'label' => 'Sala'],
-        'chef' => ['flag' => 'chef_access', 'href' => 'client/chef_panel/chef_panel.php', 'icon' => 'fa-fire-burner', 'label' => 'Kuchnia'],
-        'config' => ['flag' => 'config_access', 'href' => 'client/config_panel/config_panel.php', 'icon' => 'fa-sliders', 'label' => 'Konfiguracja'],
+        'waiter' => ['flag' => 'waiter_access', 'href' => 'client/waiter_panel/waiter_panel.php', 'icon' => 'fa-bell-concierge', 'label' => t('Sala')],
+        'chef' => ['flag' => 'chef_access', 'href' => 'client/chef_panel/chef_panel.php', 'icon' => 'fa-fire-burner', 'label' => t('Kuchnia')],
+        'config' => ['flag' => 'config_access', 'href' => 'client/config_panel/config_panel.php', 'icon' => 'fa-sliders', 'label' => t('Konfiguracja')],
     ];
     $name = employee_full_name($employee);
     ?>
@@ -103,7 +106,7 @@ function render_topbar(array $employee, string $active, string $subtitle = ''): 
             </div>
         </div>
 
-        <nav class="topbar-nav" aria-label="Panele">
+        <nav class="topbar-nav" aria-label="<?= e(t('Panele')) ?>">
             <?php foreach ($links as $key => $l): ?>
                 <?php if (!empty($employee[$l['flag']])): ?>
                 <a class="nav-link<?= $key === $active ? ' is-active' : '' ?>" href="<?= e(project_url($l['href'])) ?>">
@@ -114,16 +117,17 @@ function render_topbar(array $employee, string $active, string $subtitle = ''): 
         </nav>
 
         <div class="topbar-end">
-            <span class="live-dot" id="live-dot" title="Połączono - zmiany pojawiają się na żywo"><i></i><span>Na żywo</span></span>
+            <span class="live-dot" id="live-dot" title="<?= e(t('Połączono - zmiany pojawiają się na żywo')) ?>"><i></i><span><?= e(t('Na żywo')) ?></span></span>
             <span id="clock" class="topbar-clock" aria-hidden="true"></span>
-            <div class="user-chip" title="<?= e($name) ?>">
+            <button type="button" class="user-chip" id="user-chip" title="<?= e(t('Język interfejsu')) ?>" aria-haspopup="dialog">
                 <span class="avatar"><?= e(initials($name)) ?></span>
                 <span class="user-meta">
                     <span class="user-name"><?= e($name) ?></span>
                     <span class="user-role"><?= e($employee['grade_name'] ?? '') ?></span>
                 </span>
-            </div>
-            <a class="icon-btn" href="<?= e(project_url('php/logout.php')) ?>" title="Wyloguj" aria-label="Wyloguj">
+                <span class="user-lang" aria-hidden="true"><i class="fa-solid fa-language"></i><?= e(strtoupper(current_language())) ?></span>
+            </button>
+            <a class="icon-btn" href="<?= e(project_url('php/logout.php')) ?>" title="<?= e(t('Wyloguj')) ?>" aria-label="<?= e(t('Wyloguj')) ?>">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i>
             </a>
         </div>
@@ -150,6 +154,8 @@ function render_boot(array $employee, array $extra = []): void
         ],
         'can' => $can,
         'restaurant' => restaurant_name(),
+        'lang' => current_language(),
+        'langOwn' => (string) ($employee['language'] ?? ''),
         'fonts' => array_column(theme_list_for_js(), 'font_url', 'id'),
     ], $extra);
 

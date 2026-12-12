@@ -20,28 +20,28 @@
     /* ---------------------------------------------------------------- */
 
     const ITEM_TYPES = {
-        kitchen:  { label: 'Kuchnia',   icon: 'fire-burner',     w: 8, h: 6,   style: 'zone',    tone: 'accent', hint: 'Strefa kuchni' },
-        pass:     { label: 'Wydawka',   icon: 'bell-concierge',  w: 4, h: 1.5, style: 'counter', tone: 'ok',     hint: 'Okienko, przez które kuchnia wydaje dania' },
-        bar:      { label: 'Bar',       icon: 'martini-glass',   w: 6, h: 2,   style: 'counter', tone: 'info',   hint: 'Lada barowa' },
-        entrance: { label: 'Wejście',   icon: 'door-open',       w: 3, h: 1,   style: 'door',    tone: 'ok',     hint: 'Postaw na ścianie budynku' },
-        wc:       { label: 'Toaleta',   icon: 'restroom',        w: 4, h: 4,   style: 'zone',    tone: 'info',   hint: 'Toalety dla gości' },
-        stairs:   { label: 'Schody',    icon: 'stairs',          w: 3, h: 5,   style: 'stairs',  tone: 'muted',  hint: 'Przejście na inne piętro' },
-        cashier:  { label: 'Kasa',      icon: 'cash-register',   w: 2, h: 1.5, style: 'counter', tone: 'warn',   hint: 'Stanowisko kasowe' },
-        storage:  { label: 'Zaplecze',  icon: 'boxes-stacked',   w: 4, h: 4,   style: 'zone',    tone: 'muted',  hint: 'Magazyn, zaplecze' },
-        window:   { label: 'Okno',      icon: null,              w: 4, h: 0.5, style: 'window',  tone: 'info',   hint: 'Postaw na ścianie budynku' },
-        wall:     { label: 'Ścianka',   icon: null,              w: 4, h: 0.5, style: 'wall',    tone: 'wall',   hint: 'Ścianka działowa wewnątrz sali' },
-        pillar:   { label: 'Filar',     icon: null,              w: 1, h: 1,   style: 'wall',    tone: 'wall',   hint: 'Słup konstrukcyjny' },
-        plant:    { label: 'Roślina',   icon: 'seedling',        w: 1, h: 1,   style: 'round',   tone: 'ok',     hint: 'Dekoracja' },
-        label:    { label: 'Napis',     icon: null,              w: 4, h: 1,   style: 'label',   tone: 'text',   hint: 'Dowolny podpis, np. „Ogródek”' },
+        kitchen:  { label: _t('Kuchnia'),   icon: 'fire-burner',     w: 8, h: 6,   style: 'zone',    tone: 'accent', hint: _t('Strefa kuchni') },
+        pass:     { label: _t('Wydawka'),   icon: 'bell-concierge',  w: 4, h: 1.5, style: 'counter', tone: 'ok',     hint: _t('Okienko, przez które kuchnia wydaje dania') },
+        bar:      { label: _t('Bar'),       icon: 'martini-glass',   w: 6, h: 2,   style: 'counter', tone: 'info',   hint: _t('Lada barowa') },
+        entrance: { label: _t('Wejście'),   icon: 'door-open',       w: 3, h: 1,   style: 'door',    tone: 'ok',     hint: _t('Postaw na ścianie budynku') },
+        wc:       { label: _t('Toaleta'),   icon: 'restroom',        w: 4, h: 4,   style: 'zone',    tone: 'info',   hint: _t('Toalety dla gości') },
+        stairs:   { label: _t('Schody'),    icon: 'stairs',          w: 3, h: 5,   style: 'stairs',  tone: 'muted',  hint: _t('Przejście na inne piętro') },
+        cashier:  { label: _t('Kasa'),      icon: 'cash-register',   w: 2, h: 1.5, style: 'counter', tone: 'warn',   hint: _t('Stanowisko kasowe') },
+        storage:  { label: _t('Zaplecze'),  icon: 'boxes-stacked',   w: 4, h: 4,   style: 'zone',    tone: 'muted',  hint: _t('Magazyn, zaplecze') },
+        window:   { label: _t('Okno'),      icon: null,              w: 4, h: 0.5, style: 'window',  tone: 'info',   hint: _t('Postaw na ścianie budynku') },
+        wall:     { label: _t('Ścianka'),   icon: null,              w: 4, h: 0.5, style: 'wall',    tone: 'wall',   hint: _t('Ścianka działowa wewnątrz sali') },
+        pillar:   { label: _t('Filar'),     icon: null,              w: 1, h: 1,   style: 'wall',    tone: 'wall',   hint: _t('Słup konstrukcyjny') },
+        plant:    { label: _t('Roślina'),   icon: 'seedling',        w: 1, h: 1,   style: 'round',   tone: 'ok',     hint: _t('Dekoracja') },
+        label:    { label: _t('Napis'),     icon: null,              w: 4, h: 1,   style: 'label',   tone: 'text',   hint: _t('Dowolny podpis, np. „Ogródek”') },
     };
 
     const TABLE_PRESETS = [
-        { key: 't2',  label: '2 osoby',  sub: 'kwadratowy', shape: 'square', chairs: 2, w: 1.5, h: 1.5 },
-        { key: 't4',  label: '4 osoby',  sub: 'kwadratowy', shape: 'square', chairs: 4, w: 2,   h: 2 },
-        { key: 'r4',  label: '4 osoby',  sub: 'okrągły',    shape: 'round',  chairs: 4, w: 2,   h: 2 },
-        { key: 'r6',  label: '6 osób',   sub: 'okrągły',    shape: 'round',  chairs: 6, w: 3,   h: 3 },
-        { key: 't6',  label: '6 osób',   sub: 'prostokątny',shape: 'rect',   chairs: 6, w: 3,   h: 2 },
-        { key: 't8',  label: '8 osób',   sub: 'prostokątny',shape: 'rect',   chairs: 8, w: 4,   h: 2 },
+        { key: 't2',  label: _t('2 osoby'),  sub: _t('kwadratowy'), shape: 'square', chairs: 2, w: 1.5, h: 1.5 },
+        { key: 't4',  label: _t('4 osoby'),  sub: _t('kwadratowy'), shape: 'square', chairs: 4, w: 2,   h: 2 },
+        { key: 'r4',  label: _t('4 osoby'),  sub: _t('okrągły'),    shape: 'round',  chairs: 4, w: 2,   h: 2 },
+        { key: 'r6',  label: _t('6 osób'),   sub: _t('okrągły'),    shape: 'round',  chairs: 6, w: 3,   h: 3 },
+        { key: 't6',  label: _t('6 osób'),   sub: _t('prostokątny'),shape: 'rect',   chairs: 6, w: 3,   h: 2 },
+        { key: 't8',  label: _t('8 osób'),   sub: _t('prostokątny'),shape: 'rect',   chairs: 8, w: 4,   h: 2 },
     ];
 
     const snap = (v, step = SNAP) => Math.round(v / step) * step;
@@ -232,7 +232,7 @@
         placeEl(el, t);
         const top = h('div.pl-top',
             h('span.pl-num', String(t.table_number)),
-            h('span.pl-sub', extra && extra.sub ? extra.sub : t.chairs + ' os.')
+            h('span.pl-sub', extra && extra.sub ? extra.sub : _t('{0} os.', [t.chairs]))
         );
         chairPositions(t).forEach((p) => {
             el.appendChild(h('span.pl-chair', { style: { left: p.x + 'px', top: p.y + 'px', transform: `translate(-50%,-50%) rotate(${p.rot}deg)` } }));
@@ -273,11 +273,11 @@
             this.el.appendChild(this.world);
 
             this.zoomUi = h('div.pl-zoom',
-                h('button.icon-btn.icon-btn-sm', { type: 'button', title: 'Pomniejsz', onclick: () => this.zoomBy(1 / 1.2) }, icon('minus')),
-                this.zoomLabel = h('button.pl-zoom-val', { type: 'button', title: 'Dopasuj do ekranu', onclick: () => this.fit(true) }, '100%'),
-                h('button.icon-btn.icon-btn-sm', { type: 'button', title: 'Powiększ', onclick: () => this.zoomBy(1.2) }, icon('plus')),
+                h('button.icon-btn.icon-btn-sm', { type: 'button', title: _t('Pomniejsz'), onclick: () => this.zoomBy(1 / 1.2) }, icon('minus')),
+                this.zoomLabel = h('button.pl-zoom-val', { type: 'button', title: _t('Dopasuj do ekranu'), onclick: () => this.fit(true) }, '100%'),
+                h('button.icon-btn.icon-btn-sm', { type: 'button', title: _t('Powiększ'), onclick: () => this.zoomBy(1.2) }, icon('plus')),
                 h('span.pl-zoom-sep'),
-                h('button.icon-btn.icon-btn-sm', { type: 'button', title: 'Dopasuj do ekranu', onclick: () => this.fit(true) }, icon('expand'))
+                h('button.icon-btn.icon-btn-sm', { type: 'button', title: _t('Dopasuj do ekranu'), onclick: () => this.fit(true) }, icon('expand'))
             );
             this.el.appendChild(this.zoomUi);
             host.appendChild(this.el);
@@ -567,7 +567,7 @@
                 el.dataset.id = String(t.table_id);
                 el.setAttribute('role', 'button');
                 el.setAttribute('tabindex', '0');
-                el.setAttribute('aria-label', 'Stolik ' + t.table_number);
+                el.setAttribute('aria-label', _t('Stolik {0}', [t.table_number]));
                 el.addEventListener('keydown', (e) => {
                     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.opts.onTable && this.opts.onTable(t, el); }
                 });

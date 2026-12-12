@@ -10,17 +10,17 @@
     const { Editor, ITEM_TYPES, TABLE_PRESETS, meters, METERS_PER_CELL, hasFloor } = window.FloorPlan;
 
     const STEPS = [
-        { n: 1, title: 'Kształt sali', sub: 'Narysuj podłogę budynku' },
-        { n: 2, title: 'Pomieszczenia', sub: 'Kuchnia, wejście, toaleta…' },
-        { n: 3, title: 'Stoliki', sub: 'Ustaw stoliki i miejsca' },
+        { n: 1, title: _t('Kształt sali'), sub: _t('Narysuj podłogę budynku') },
+        { n: 2, title: _t('Pomieszczenia'), sub: _t('Kuchnia, wejście, toaleta…') },
+        { n: 3, title: _t('Stoliki'), sub: _t('Ustaw stoliki i miejsca') },
     ];
 
     const HINTS = {
-        1: { paint: ['pen-ruler', 'Przeciągnij po kratkach, aby narysować podłogę. <b>Ściany pojawią się same.</b> 1 kratka = 50 cm.'],
-             erase: ['eraser', 'Przeciągnij po podłodze, aby ją wymazać.'],
-             hand: ['hand', 'Przeciągnij, aby przesunąć widok. Kółko myszy przybliża.'] },
-        2: ['hand-pointer', 'Kliknij element po lewej <b>albo przeciągnij go na plan</b>. Złap element, aby go przesunąć.'],
-        3: ['chair', 'Dodaj stoliki i rozstaw je. Złap róg, aby zmienić rozmiar. <b>Czerwony</b> = stoliki nachodzą na siebie.'],
+        1: { paint: ['pen-ruler', _t('Przeciągnij po kratkach, aby narysować podłogę. <b>Ściany pojawią się same.</b> 1 kratka = 50 cm.')],
+             erase: ['eraser', _t('Przeciągnij po podłodze, aby ją wymazać.')],
+             hand: ['hand', _t('Przeciągnij, aby przesunąć widok. Kółko myszy przybliża.')] },
+        2: ['hand-pointer', _t('Kliknij element po lewej <b>albo przeciągnij go na plan</b>. Złap element, aby go przesunąć.')],
+        3: ['chair', _t('Dodaj stoliki i rozstaw je. Złap róg, aby zmienić rozmiar. <b>Czerwony</b> = stoliki nachodzą na siebie.')],
     };
 
     const SHAPES = {
@@ -116,33 +116,33 @@
                 const active = f.floor_id === S.floorId;
                 const tab = h('div.floor-tab', { class: active ? 'is-active' : '', role: 'tab', tabindex: '0' },
                     h('span', active && S.editor ? S.editor.floor.floor_name : f.floor_name),
-                    active && S.editor && S.editor.isDirty() ? h('span.ft-dirty', { title: 'Niezapisane zmiany' }) : null,
-                    h('span.ft-more', { title: 'Opcje piętra', role: 'button', onclick: (e) => { e.stopPropagation(); floorMenu(f); } }, icon('ellipsis'))
+                    active && S.editor && S.editor.isDirty() ? h('span.ft-dirty', { title: _t('Niezapisane zmiany') }) : null,
+                    h('span.ft-more', { title: _t('Opcje piętra'), role: 'button', onclick: (e) => { e.stopPropagation(); floorMenu(f); } }, icon('ellipsis'))
                 );
                 tab.addEventListener('click', () => { if (!active) switchFloor(f.floor_id); });
                 tab.addEventListener('keydown', (e) => { if (e.key === 'Enter') switchFloor(f.floor_id); });
                 tabs.appendChild(tab);
             });
-            tabs.appendChild(h('button.btn.btn-ghost', { type: 'button', onclick: addFloor }, icon('plus'), 'Dodaj piętro / salę'));
+            tabs.appendChild(h('button.btn.btn-ghost', { type: 'button', onclick: addFloor }, icon('plus'), _t('Dodaj piętro / salę')));
             top.appendChild(tabs);
 
-            const viewSw = h('div.segmented', { title: 'Jak kelner widzi salę' },
-                h('button', { type: 'button', class: S.floorView === 'grid' ? 'is-active' : '', onclick: () => setFloorView('grid') }, icon('table-cells-large'), 'Siatka'),
-                h('button', { type: 'button', class: S.floorView === 'plan' ? 'is-active' : '', onclick: () => setFloorView('plan') }, icon('map'), 'Plan'));
-            top.appendChild(h('div.view-pick', h('span.label', 'Kelner widzi:'), viewSw));
+            const viewSw = h('div.segmented', { title: _t('Jak kelner widzi salę') },
+                h('button', { type: 'button', class: S.floorView === 'grid' ? 'is-active' : '', onclick: () => setFloorView('grid') }, icon('table-cells-large'), _t('Siatka')),
+                h('button', { type: 'button', class: S.floorView === 'plan' ? 'is-active' : '', onclick: () => setFloorView('plan') }, icon('map'), _t('Plan')));
+            top.appendChild(h('div.view-pick', h('span.label', _t('Kelner widzi:')), viewSw));
 
             if (S.floors.length > 1 && S.editor) {
                 const gIn = h('input', { type: 'checkbox', checked: S.editor.showGhosts });
                 gIn.addEventListener('change', () => { writeGhostPref(gIn.checked); S.editor.setGhosts(gIn.checked); });
-                top.appendChild(h('label.switch.ghost-toggle', { title: 'Blady obrys pozostałych pięter - pomaga dopasować ściany i schody' }, gIn, h('span.track'), h('span', 'Inne piętra')));
+                top.appendChild(h('label.switch.ghost-toggle', { title: _t('Blady obrys pozostałych pięter - pomaga dopasować ściany i schody') }, gIn, h('span.track'), h('span', _t('Inne piętra'))));
             }
 
             if (S.editor && current()) {
                 top.appendChild(h('div.planner-actions',
-                    S.undoBtn = h('button.icon-btn', { type: 'button', title: 'Cofnij (Ctrl+Z)', onclick: () => S.editor.undo() }, icon('rotate-left')),
-                    S.redoBtn = h('button.icon-btn', { type: 'button', title: 'Ponów (Ctrl+Y)', onclick: () => S.editor.redo() }, icon('rotate-right')),
+                    S.undoBtn = h('button.icon-btn', { type: 'button', title: _t('Cofnij (Ctrl+Z)'), onclick: () => S.editor.undo() }, icon('rotate-left')),
+                    S.redoBtn = h('button.icon-btn', { type: 'button', title: _t('Ponów (Ctrl+Y)'), onclick: () => S.editor.redo() }, icon('rotate-right')),
                     S.saveState = h('span.save-state'),
-                    S.saveBtn = h('button.btn.btn-primary', { type: 'button', onclick: () => save() }, icon('floppy-disk'), 'Zapisz plan')
+                    S.saveBtn = h('button.btn.btn-primary', { type: 'button', onclick: () => save() }, icon('floppy-disk'), _t('Zapisz plan'))
                 ));
                 renderTopState();
             }
@@ -154,7 +154,7 @@
             S.saveBtn.disabled = !dirty;
             S.saveState.classList.toggle('is-dirty', dirty);
             S.saveState.textContent = '';
-            S.saveState.append(icon(dirty ? 'circle-exclamation' : 'circle-check'), dirty ? ' Niezapisane zmiany' : ' Zapisano');
+            S.saveState.append(icon(dirty ? 'circle-exclamation' : 'circle-check'), dirty ? _t(' Niezapisane zmiany') : _t(' Zapisano'));
             S.undoBtn.disabled = !S.editor.history.length;
             S.redoBtn.disabled = !S.editor.future.length;
             const tab = top.querySelector('.floor-tab.is-active');
@@ -168,24 +168,24 @@
 
         async function setFloorView(v) {
             if (v === S.floorView) return;
-            const ok = await confirm(v === 'plan' ? 'Pokazać kelnerom plan sali?' : 'Pokazać kelnerom siatkę stolików?',
-                'Zmieni się domyślny widok sali u wszystkich kelnerów (każdy może go potem przełączyć u siebie).', { ok: 'Zmień widok' });
+            const ok = await confirm(v === 'plan' ? _t('Pokazać kelnerom plan sali?') : _t('Pokazać kelnerom siatkę stolików?'),
+                _t('Zmieni się domyślny widok sali u wszystkich kelnerów (każdy może go potem przełączyć u siebie).'), { ok: _t('Zmień widok') });
             if (!ok) return;
             try {
                 await act('update_setting.php', { key: 'floor_view', value: v }, { quiet: true });
                 S.floorView = v;
                 renderTop();
-                toast(v === 'plan' ? 'Kelnerzy zobaczą plan sali.' : 'Kelnerzy zobaczą siatkę stolików.', 'ok');
+                toast(v === 'plan' ? _t('Kelnerzy zobaczą plan sali.') : _t('Kelnerzy zobaczą siatkę stolików.'), 'ok');
             } catch (e) { /* */ }
         }
 
         async function floorMenu(f) {
             const choice = await modal({
                 title: f.floor_name,
-                body: f.tables.length + ' ' + plural(f.tables.length, 'stolik', 'stoliki', 'stolików') + ' na tym piętrze.',
+                body: _t('{0} {1} na tym piętrze.', [f.tables.length, plural(f.tables.length, 'stolik', 'stoliki', 'stolików')]),
                 actions: [
-                    { label: 'Usuń piętro', kind: 'soft-danger', icon: 'trash-can', value: 'delete' },
-                    { label: 'Zmień nazwę', kind: 'primary', icon: 'pen', value: 'rename' },
+                    { label: _t('Usuń piętro'), kind: 'soft-danger', icon: 'trash-can', value: 'delete' },
+                    { label: _t('Zmień nazwę'), kind: 'primary', icon: 'pen', value: 'rename' },
                 ],
             });
             if (choice === 'rename') renameFloor(f);
@@ -196,7 +196,7 @@
             if (f.floor_id !== S.floorId) {
                 if (!(await switchFloor(f.floor_id))) return;
             }
-            const name = await prompt('Nazwa piętra', { value: S.editor.floor.floor_name, maxLength: 50, label: 'Nazwa', hint: 'Np. Parter, Piętro 1, Ogródek, Sala bankietowa.', validate: (v) => check.label(v, 'Nazwa piętra', 1, 50) });
+            const name = await prompt(_t('Nazwa piętra'), { value: S.editor.floor.floor_name, maxLength: 50, label: _t('Nazwa'), hint: _t('Np. Parter, Piętro 1, Ogródek, Sala bankietowa.'), validate: (v) => check.label(v, _t('Nazwa piętra'), 1, 50) });
             if (!name) return;
             const before = S.editor.snapshot();
             S.editor.floor.floor_name = name;
@@ -205,7 +205,7 @@
         }
 
         async function deleteFloor(f) {
-            const ok = await confirm('Usunąć „' + f.floor_name + '”?', 'Piętro zostanie usunięte razem z ' + f.tables.length + ' ' + plural(f.tables.length, 'stolikiem', 'stolikami', 'stolikami') + ' i ich historią. Tego nie da się cofnąć.', { ok: 'Usuń piętro', kind: 'danger', icon: 'trash-can' });
+            const ok = await confirm(_t('Usunąć „{0}”?', [f.floor_name]), _t('Piętro zostanie usunięte razem z {0} {1} i ich historią. Tego nie da się cofnąć.', [f.tables.length, plural(f.tables.length, 'stolikiem', 'stolikami', 'stolikami')]), { ok: _t('Usuń piętro'), kind: 'danger', icon: 'trash-can' });
             if (!ok) return;
             try {
                 await act('delete_floor.php', { floor_id: f.floor_id });
@@ -217,21 +217,21 @@
 
         async function addFloor() {
             if (!(await resolveDirty())) return;
-            const name = bindLabel(h('input.input', { type: 'text', maxLength: 50, placeholder: 'np. Piętro 1, Ogródek', autofocus: true }), 50);
+            const name = bindLabel(h('input.input', { type: 'text', maxLength: 50, placeholder: _t('np. Piętro 1, Ogródek'), autofocus: true }), 50);
             const copyBox = h('input', { type: 'checkbox' });
             const cur = current();
             const canCopy = cur && S.editor && hasFloor(S.editor.layout);
             const res = await modal({
-                title: 'Nowe piętro lub sala',
+                title: _t('Nowe piętro lub sala'),
                 body: h('div', { style: { display: 'flex', flexDirection: 'column', gap: '14px' } },
-                    h('div.field', h('label', 'Nazwa'), name),
-                    canCopy ? h('label.switch', copyBox, h('span.track'), h('span', 'Skopiuj kształt budynku z „' + cur.floor_name + '”')) : null,
-                    canCopy ? h('p.hint', 'Kolejne piętra mają zwykle podobny obrys — potem możesz go dowolnie zmienić.') : null
+                    h('div.field', h('label', _t('Nazwa')), name),
+                    canCopy ? h('label.switch', copyBox, h('span.track'), h('span', _t('Skopiuj kształt budynku z „{0}”', [cur.floor_name]))) : null,
+                    canCopy ? h('p.hint', _t('Kolejne piętra mają zwykle podobny obrys — potem możesz go dowolnie zmienić.')) : null
                 ),
                 actions: [
-                    { label: 'Anuluj', kind: 'ghost', value: null },
-                    { label: 'Dodaj', kind: 'primary', icon: 'plus', handler: async () => {
-                        if (!validate([[name, 'label', 'Nazwa piętra', 1, 50]])) return false;
+                    { label: _t('Anuluj'), kind: 'ghost', value: null },
+                    { label: _t('Dodaj'), kind: 'primary', icon: 'plus', handler: async () => {
+                        if (!validate([[name, 'label', _t('Nazwa piętra'), 1, 50]])) return false;
                         const r = await act('add_floor.php', { floor_name: name.value.trim(), copy_from: canCopy && copyBox.checked ? cur.floor_id : 0 });
                         return r.floor_id;
                     } },
@@ -247,11 +247,11 @@
         async function resolveDirty() {
             if (!S.editor || !S.editor.isDirty()) return true;
             const choice = await modal({
-                title: 'Niezapisane zmiany',
-                body: 'Plan „' + S.editor.floor.floor_name + '” ma niezapisane zmiany.',
+                title: _t('Niezapisane zmiany'),
+                body: _t('Plan „{0}” ma niezapisane zmiany.', [S.editor.floor.floor_name]),
                 actions: [
-                    { label: 'Odrzuć zmiany', kind: 'ghost', value: 'discard' },
-                    { label: 'Zapisz', kind: 'primary', icon: 'floppy-disk', value: 'save' },
+                    { label: _t('Odrzuć zmiany'), kind: 'ghost', value: 'discard' },
+                    { label: _t('Zapisz'), kind: 'primary', icon: 'floppy-disk', value: 'save' },
                 ],
             });
             if (choice === 'save') return save();
@@ -324,15 +324,15 @@
         function leftShape() {
             const ed = S.editor;
             const tools = h('div.tool-grid',
-                toolBtn('pen-ruler', 'Rysuj podłogę', ed.tool === 'paint', () => { ed.setTool('paint'); renderLeft(); renderHint(); }),
-                toolBtn('eraser', 'Gumka', ed.tool === 'erase', () => { ed.setTool('erase'); renderLeft(); renderHint(); }),
-                toolBtn('hand', 'Przesuń widok', ed.tool === 'hand', () => { ed.setTool('hand'); renderLeft(); renderHint(); })
+                toolBtn('pen-ruler', _t('Rysuj podłogę'), ed.tool === 'paint', () => { ed.setTool('paint'); renderLeft(); renderHint(); }),
+                toolBtn('eraser', _t('Gumka'), ed.tool === 'erase', () => { ed.setTool('erase'); renderLeft(); renderHint(); }),
+                toolBtn('hand', _t('Przesuń widok'), ed.tool === 'hand', () => { ed.setTool('hand'); renderLeft(); renderHint(); })
             );
-            left.appendChild(h('div.side-sec', h('h4', icon('pen-ruler'), 'Narzędzia'), tools));
+            left.appendChild(h('div.side-sec', h('h4', icon('pen-ruler'), _t('Narzędzia')), tools));
 
             const shapeGrid = h('div.shape-grid');
             Object.entries(SHAPES).forEach(([k, d]) => {
-                const b = h('button.shape-btn', { type: 'button', class: S.shape === k ? 'is-active' : '', title: k === 'rect' ? 'Prostokąt' : 'Kształt litery ' + k, onclick: () => { S.shape = k; renderLeft(); } });
+                const b = h('button.shape-btn', { type: 'button', class: S.shape === k ? 'is-active' : '', title: k === 'rect' ? _t('Prostokąt') : _t('Kształt litery {0}', [k]), onclick: () => { S.shape = k; renderLeft(); } });
                 const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                 s.setAttribute('viewBox', '0 0 48 40');
                 const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -344,48 +344,48 @@
             const wIn = h('input.input', { type: 'number', min: 2, max: 58, step: 0.5, value: S.dims.w, oninput: (e) => { S.dims.w = Number(e.target.value) || 0; } });
             const lIn = h('input.input', { type: 'number', min: 2, max: 58, step: 0.5, value: S.dims.l, oninput: (e) => { S.dims.l = Number(e.target.value) || 0; } });
             left.appendChild(h('div.side-sec',
-                h('h4', icon('shapes'), 'Gotowy kształt'),
-                h('p', 'Wybierz kształt i wpisz wymiary budynku. Potem możesz go poprawić pędzlem.'),
+                h('h4', icon('shapes'), _t('Gotowy kształt')),
+                h('p', _t('Wybierz kształt i wpisz wymiary budynku. Potem możesz go poprawić pędzlem.')),
                 shapeGrid,
                 h('div.dims',
-                    h('div.field', h('label', 'Szerokość (m)'), wIn),
+                    h('div.field', h('label', _t('Szerokość (m)')), wIn),
                     h('span.x', '×'),
-                    h('div.field', h('label', 'Długość (m)'), lIn)
+                    h('div.field', h('label', _t('Długość (m)')), lIn)
                 ),
-                h('button.btn.btn-block', { type: 'button', onclick: applyShape }, icon('wand-magic-sparkles'), 'Wstaw kształt')
+                h('button.btn.btn-block', { type: 'button', onclick: applyShape }, icon('wand-magic-sparkles'), _t('Wstaw kształt'))
             ));
 
             const L = ed.layout;
             left.appendChild(h('div.side-sec',
-                h('h4', icon('expand'), 'Obszar rysowania'),
-                h('p', meters(L.cols) + ' × ' + meters(L.rows) + '. Powiększ, jeśli budynek się nie mieści.'),
+                h('h4', icon('expand'), _t('Obszar rysowania')),
+                h('p', _t('{0} × {1}. Powiększ, jeśli budynek się nie mieści.', [meters(L.cols), meters(L.rows)])),
                 h('div.area-btns',
-                    h('button.btn.btn-sm', { type: 'button', onclick: () => ed.resizeGrid(L.cols + 8, L.rows) }, icon('arrows-left-right'), '+4 m szerzej'),
-                    h('button.btn.btn-sm', { type: 'button', onclick: () => ed.resizeGrid(L.cols, L.rows + 8) }, icon('arrows-up-down'), '+4 m dłużej'),
+                    h('button.btn.btn-sm', { type: 'button', onclick: () => ed.resizeGrid(L.cols + 8, L.rows) }, icon('arrows-left-right'), _t('+4 m szerzej')),
+                    h('button.btn.btn-sm', { type: 'button', onclick: () => ed.resizeGrid(L.cols, L.rows + 8) }, icon('arrows-up-down'), _t('+4 m dłużej')),
                     h('button.btn.btn-sm.btn-ghost', { type: 'button', onclick: async () => {
                         const nc = Math.max(10, L.cols - 8), nr = Math.max(10, L.rows - 8);
                         const lost = L.cells.some((row, r) => (r >= nr && row.includes('1')) || row.slice(nc).includes('1'));
-                        if (lost && !(await confirm('Zmniejszyć obszar?', 'Część narysowanej podłogi wypadnie poza obszar i zostanie obcięta. Możesz to cofnąć (Ctrl+Z).', { ok: 'Zmniejsz' }))) return;
+                        if (lost && !(await confirm(_t('Zmniejszyć obszar?'), _t('Część narysowanej podłogi wypadnie poza obszar i zostanie obcięta. Możesz to cofnąć (Ctrl+Z).'), { ok: _t('Zmniejsz') }))) return;
                         ed.resizeGrid(nc, nr);
                         renderLeft();
-                    } }, icon('compress'), 'Zmniejsz')
+                    } }, icon('compress'), _t('Zmniejsz'))
                 )
             ));
 
             if (hasFloor(L)) {
                 left.appendChild(h('div.side-sec',
                     h('button.btn.btn-soft-danger.btn-block', { type: 'button', onclick: async () => {
-                        if (await confirm('Wyczyścić podłogę?', 'Obrys budynku zostanie usunięty. Elementy i stoliki zostaną na swoich miejscach. Możesz to cofnąć (Ctrl+Z).', { ok: 'Wyczyść', kind: 'danger' })) { ed.clearFloor(); renderLeft(); }
-                    } }, icon('broom'), 'Wyczyść podłogę')
+                        if (await confirm(_t('Wyczyścić podłogę?'), _t('Obrys budynku zostanie usunięty. Elementy i stoliki zostaną na swoich miejscach. Możesz to cofnąć (Ctrl+Z).'), { ok: _t('Wyczyść'), kind: 'danger' })) { ed.clearFloor(); renderLeft(); }
+                    } }, icon('broom'), _t('Wyczyść podłogę'))
                 ));
             }
         }
 
         async function applyShape() {
             const { w, l } = S.dims;
-            if (w < 2 || l < 2 || w > 58 || l > 58) { toast('Podaj wymiary od 2 do 58 m.', 'error'); return; }
+            if (w < 2 || l < 2 || w > 58 || l > 58) { toast(_t('Podaj wymiary od 2 do 58 m.'), 'error'); return; }
             if (hasFloor(S.editor.layout)) {
-                const ok = await confirm('Zastąpić obecny kształt?', 'Narysowana podłoga zostanie zastąpiona nowym kształtem. Możesz to cofnąć (Ctrl+Z).', { ok: 'Zastąp' });
+                const ok = await confirm(_t('Zastąpić obecny kształt?'), _t('Narysowana podłoga zostanie zastąpiona nowym kształtem. Możesz to cofnąć (Ctrl+Z).'), { ok: _t('Zastąp') });
                 if (!ok) return;
             }
             S.editor.applyShape(S.shape, w, l);
@@ -406,8 +406,8 @@
                 grid.appendChild(btn);
             });
             left.appendChild(h('div.side-sec',
-                h('h4', icon('shapes'), 'Elementy'),
-                h('p', 'Kliknij, aby dodać na środek widoku, albo przeciągnij w konkretne miejsce.'),
+                h('h4', icon('shapes'), _t('Elementy')),
+                h('p', _t('Kliknij, aby dodać na środek widoku, albo przeciągnij w konkretne miejsce.')),
                 grid
             ));
         }
@@ -422,7 +422,7 @@
                 makeDraggable(btn, (at) => S.editor.addTable(p, at));
                 grid.appendChild(btn);
             });
-            left.appendChild(h('div.side-sec', h('h4', icon('chair'), 'Dodaj stolik'), grid));
+            left.appendChild(h('div.side-sec', h('h4', icon('chair'), _t('Dodaj stolik')), grid));
 
             const ed = S.editor;
             const seats = ed.tables.reduce((a, t) => a + (t.chairs | 0), 0);
@@ -432,10 +432,10 @@
                 list.appendChild(h('button.table-row', {
                     type: 'button', class: active ? 'is-active' : '',
                     onclick: () => ed.select({ kind: 'table', id: t.key }),
-                }, h('span.tr-num', String(t.table_number)), h('span', { 'data-shape': t.shape }, t.shape === 'round' ? 'okrągły' : t.shape === 'rect' ? 'prostokątny' : 'kwadratowy'), h('span.tr-seats', t.chairs + ' os.')));
+                }, h('span.tr-num', String(t.table_number)), h('span', { 'data-shape': t.shape }, t.shape === 'round' ? _t('okrągły') : t.shape === 'rect' ? _t('prostokątny') : _t('kwadratowy')), h('span.tr-seats', _t('{0} os.', [t.chairs]))));
             });
             left.appendChild(h('div.side-sec',
-                h('h4', icon('list'), 'Stoliki na tym piętrze'),
+                h('h4', icon('list'), _t('Stoliki na tym piętrze')),
                 h('p', ed.tables.length + ' ' + plural(ed.tables.length, 'stolik', 'stoliki', 'stolików') + ' · ' + seats + ' ' + plural(seats, 'miejsce', 'miejsca', 'miejsc')),
                 ed.tables.length ? list : null
             ));
@@ -495,9 +495,9 @@
         function stepper(value, { onChange, step = 1, min = 1, max = 99, format = (v) => String(v) }) {
             const val = h('span.val', format(value));
             return h('div.stepper',
-                h('button', { type: 'button', 'aria-label': 'Mniej', onclick: () => { const v = Math.max(min, +(value - step).toFixed(2)); if (v !== value) onChange(v); } }, icon('minus')),
+                h('button', { type: 'button', 'aria-label': _t('Mniej'), onclick: () => { const v = Math.max(min, +(value - step).toFixed(2)); if (v !== value) onChange(v); } }, icon('minus')),
                 val,
-                h('button', { type: 'button', 'aria-label': 'Więcej', onclick: () => { const v = Math.min(max, +(value + step).toFixed(2)); if (v !== value) onChange(v); } }, icon('plus'))
+                h('button', { type: 'button', 'aria-label': _t('Więcej'), onclick: () => { const v = Math.min(max, +(value + step).toFixed(2)); if (v !== value) onChange(v); } }, icon('plus'))
             );
         }
 
@@ -511,7 +511,7 @@
                 const err = check.table(v);
                 if (err) { invalid(numIn, err); numIn.value = t.table_number; return; }
                 if (ed.tables.some((x) => x !== t && String(x.table_number).toLowerCase() === v.toLowerCase())) {
-                    toast('Stolik ' + v + ' już jest na tym piętrze.', 'error');
+                    toast(_t('Stolik {0} już jest na tym piętrze.', [v]), 'error');
                     numIn.value = t.table_number;
                     return;
                 }
@@ -530,21 +530,21 @@
                         if (sh === 'rect' && (t.rot || 0) % 90) { patch.rot = (t.rot || 0) - ((t.rot || 0) % 90); }
                         ed.updateSel(patch);
                     },
-                }, sh === 'square' ? 'Kwadrat' : sh === 'round' ? 'Okrągły' : 'Prostokąt'))
+                }, sh === 'square' ? _t('Kwadrat') : sh === 'round' ? _t('Okrągły') : _t('Prostokąt')))
             );
 
             right.append(
                 h('div.side-sec',
-                    h('div.insp-head', h('span.insp-icon', icon('chair')), h('div', h('h3', 'Stolik ' + t.table_number), h('p', t.table_id ? 'Zapisany w systemie' : 'Nowy — zapisz plan')))
+                    h('div.insp-head', h('span.insp-icon', icon('chair')), h('div', h('h3', _t('Stolik {0}', [t.table_number])), h('p', t.table_id ? _t('Zapisany w systemie') : _t('Nowy — zapisz plan'))))
                 ),
                 h('div.side-sec',
-                    h('div.field', h('label', 'Numer stolika'), numIn, h('span.hint', 'Ten numer zobaczy kelner i kuchnia.')),
-                    h('div.field', h('label', 'Liczba miejsc'), stepper(t.chairs, { min: 1, max: 24, onChange: (v) => ed.updateSel({ chairs: v }) })),
-                    h('div.field', h('label', 'Kształt'), shapeSw)
+                    h('div.field', h('label', _t('Numer stolika')), numIn, h('span.hint', _t('Ten numer zobaczy kelner i kuchnia.'))),
+                    h('div.field', h('label', _t('Liczba miejsc')), stepper(t.chairs, { min: 1, max: 24, onChange: (v) => ed.updateSel({ chairs: v }) })),
+                    h('div.field', h('label', _t('Kształt')), shapeSw)
                 ),
                 h('div.side-sec',
-                    h('div.field', h('label', 'Szerokość'), stepper(t.w, { step: 0.5, min: 1, max: 20, format: meters, onChange: (v) => ed.updateSel(t.shape === 'rect' ? { w: v } : { w: v, h: v }) })),
-                    t.shape === 'rect' ? h('div.field', h('label', 'Długość'), stepper(t.h, { step: 0.5, min: 1, max: 20, format: meters, onChange: (v) => ed.updateSel({ h: v }) })) : null
+                    h('div.field', h('label', _t('Szerokość')), stepper(t.w, { step: 0.5, min: 1, max: 20, format: meters, onChange: (v) => ed.updateSel(t.shape === 'rect' ? { w: v } : { w: v, h: v }) })),
+                    t.shape === 'rect' ? h('div.field', h('label', _t('Długość')), stepper(t.h, { step: 0.5, min: 1, max: 20, format: meters, onChange: (v) => ed.updateSel({ h: v }) })) : null
                 ),
                 inspActions()
             );
@@ -561,9 +561,9 @@
             right.append(
                 h('div.side-sec', h('div.insp-head', h('span.insp-icon', icon(def.icon || 'square')), h('div', h('h3', it.label || def.label), h('p', def.hint)))),
                 h('div.side-sec',
-                    showLabel ? h('div.field', h('label', 'Podpis na planie'), labelIn) : null,
-                    h('div.field', h('label', 'Szerokość'), stepper(it.w, { step: 0.5, min: 0.5, max: ed.layout.cols, format: meters, onChange: (v) => ed.updateSel({ w: v }) })),
-                    h('div.field', h('label', 'Długość'), stepper(it.h, { step: 0.5, min: 0.5, max: ed.layout.rows, format: meters, onChange: (v) => ed.updateSel({ h: v }) }))
+                    showLabel ? h('div.field', h('label', _t('Podpis na planie')), labelIn) : null,
+                    h('div.field', h('label', _t('Szerokość')), stepper(it.w, { step: 0.5, min: 0.5, max: ed.layout.cols, format: meters, onChange: (v) => ed.updateSel({ w: v }) })),
+                    h('div.field', h('label', _t('Długość')), stepper(it.h, { step: 0.5, min: 0.5, max: ed.layout.rows, format: meters, onChange: (v) => ed.updateSel({ h: v }) }))
                 ),
                 inspActions()
             );
@@ -573,34 +573,34 @@
             const ed = S.editor;
             return h('div.side-sec',
                 h('div.insp-actions',
-                    h('button.btn', { type: 'button', onclick: () => ed.rotateSel(), title: 'Skrót: R' }, icon('rotate'), (() => {
+                    h('button.btn', { type: 'button', onclick: () => ed.rotateSel(), title: _t('Skrót: R') }, icon('rotate'), (() => {
                         const o = ed.getSel();
-                        return ed.sel && ed.sel.kind === 'table' && o && o.shape !== 'rect' ? 'Obróć 45°' : 'Obróć 90°';
+                        return ed.sel && ed.sel.kind === 'table' && o && o.shape !== 'rect' ? _t('Obróć 45°') : _t('Obróć 90°');
                     })()),
-                    h('button.btn', { type: 'button', onclick: () => ed.duplicateSel(), title: 'Skrót: Ctrl+D' }, icon('clone'), 'Duplikuj')
+                    h('button.btn', { type: 'button', onclick: () => ed.duplicateSel(), title: _t('Skrót: Ctrl+D') }, icon('clone'), _t('Duplikuj'))
                 ),
                 h('div.nudge-wrap',
-                    h('span.nudge-label', 'Przesuń dokładnie'),
+                    h('span.nudge-label', _t('Przesuń dokładnie')),
                     nudgePad(ed)
                 ),
                 h('div.insp-actions',
-                    h('button.btn', { type: 'button', onclick: () => ed.select(null) }, icon('check'), 'Gotowe'),
-                    h('button.btn.btn-soft-danger', { type: 'button', onclick: () => ed.deleteSel(), title: 'Skrót: Delete' }, icon('trash-can'), 'Usuń')
+                    h('button.btn', { type: 'button', onclick: () => ed.select(null) }, icon('check'), _t('Gotowe')),
+                    h('button.btn.btn-soft-danger', { type: 'button', onclick: () => ed.deleteSel(), title: _t('Skrót: Delete') }, icon('trash-can'), _t('Usuń'))
                 ),
-                TOUCH ? null : h('p.hint.center', 'Strzałki na klawiaturze przesuwają o 25 cm, z Shift o 1 m.')
+                TOUCH ? null : h('p.hint.center', _t('Strzałki na klawiaturze przesuwają o 25 cm, z Shift o 1 m.'))
             );
         }
 
         /** Strzałki na ekranie - precyzyjne przesuwanie bez klawiatury (tablet). */
         function nudgePad(ed) {
             const b = (ic, dx, dy, label) => h('button.nudge-btn', {
-                type: 'button', 'aria-label': label, title: label + ' o 25 cm',
+                type: 'button', 'aria-label': label, title: _t('{0} o 25 cm', [label]),
                 onclick: () => ed.nudgeSel(dx, dy),
             }, icon(ic));
             return h('div.nudge',
-                h('span'), b('arrow-up', 0, -0.5, 'W górę'), h('span'),
-                b('arrow-left', -0.5, 0, 'W lewo'), h('span.nudge-mid', '25 cm'), b('arrow-right', 0.5, 0, 'W prawo'),
-                h('span'), b('arrow-down', 0, 0.5, 'W dół'), h('span')
+                h('span'), b('arrow-up', 0, -0.5, _t('W górę')), h('span'),
+                b('arrow-left', -0.5, 0, _t('W lewo')), h('span.nudge-mid', _t('25 cm')), b('arrow-right', 0.5, 0, _t('W prawo')),
+                h('span'), b('arrow-down', 0, 0.5, _t('W dół')), h('span')
             );
         }
 
@@ -614,24 +614,24 @@
 
             const tips = {
                 1: [
-                    ['pen-ruler', 'Przeciągnij myszką (lub palcem) po kratkach — powstanie prostokąt podłogi.'],
-                    ['clone', 'Budynek w kształcie L lub nieregularny? Narysuj kilka prostokątów obok siebie — połączą się.'],
-                    ['eraser', 'Gumką wytniesz np. podwórko albo klatkę schodową.'],
+                    ['pen-ruler', _t('Przeciągnij myszką (lub palcem) po kratkach — powstanie prostokąt podłogi.')],
+                    ['clone', _t('Budynek w kształcie L lub nieregularny? Narysuj kilka prostokątów obok siebie — połączą się.')],
+                    ['eraser', _t('Gumką wytniesz np. podwórko albo klatkę schodową.')],
                     TOUCH
-                        ? ['hand', 'Widok przesuniesz <b>dwoma palcami</b> albo narzędziem <b>Przesuń widok</b>. Rozsuń palce, aby przybliżyć.']
-                        : ['keyboard', 'Przytrzymaj <span class="kbd">Spacja</span> i przeciągnij, aby przesunąć widok.'],
+                        ? ['hand', _t('Widok przesuniesz <b>dwoma palcami</b> albo narzędziem <b>Przesuń widok</b>. Rozsuń palce, aby przybliżyć.')]
+                        : ['keyboard', _t('Przytrzymaj <span class="kbd">Spacja</span> i przeciągnij, aby przesunąć widok.')],
                 ],
                 2: [
-                    ['door-open', 'Wejście i okna postaw na linii ściany.'],
-                    ['bell-concierge', '<b>Wydawka</b> to miejsce, gdzie kuchnia oddaje gotowe dania kelnerom.'],
-                    ['up-right-and-down-left-from-center', 'Złap kółko w rogu zaznaczonego elementu, aby zmienić rozmiar.'],
+                    ['door-open', _t('Wejście i okna postaw na linii ściany.')],
+                    ['bell-concierge', _t('<b>Wydawka</b> to miejsce, gdzie kuchnia oddaje gotowe dania kelnerom.')],
+                    ['up-right-and-down-left-from-center', _t('Złap kółko w rogu zaznaczonego elementu, aby zmienić rozmiar.')],
                 ],
                 3: [
-                    ['hand-pointer', TOUCH ? 'Przeciągnij stolik palcem w wybrane miejsce. Dotknij go, aby zmienić numer i liczbę miejsc.' : 'Przeciągnij stolik w wybrane miejsce. Kliknij, aby zmienić numer i liczbę miejsc.'],
+                    ['hand-pointer', TOUCH ? _t('Przeciągnij stolik palcem w wybrane miejsce. Dotknij go, aby zmienić numer i liczbę miejsc.') : _t('Przeciągnij stolik w wybrane miejsce. Kliknij, aby zmienić numer i liczbę miejsc.')],
                     TOUCH
-                        ? ['clone', 'Ten sam typ stolika wiele razy? Zaznacz go i dotknij <b>Duplikuj</b>.']
-                        : ['clone', 'Ten sam typ stolika wiele razy? Zaznacz i naciśnij <span class="kbd">Ctrl</span>+<span class="kbd">D</span>.'],
-                    ['floppy-disk', 'Na koniec kliknij <b>Zapisz plan</b> — kelnerzy od razu zobaczą zmiany.'],
+                        ? ['clone', _t('Ten sam typ stolika wiele razy? Zaznacz go i dotknij <b>Duplikuj</b>.')]
+                        : ['clone', _t('Ten sam typ stolika wiele razy? Zaznacz i naciśnij <span class="kbd">Ctrl</span>+<span class="kbd">D</span>.')],
+                    ['floppy-disk', _t('Na koniec kliknij <b>Zapisz plan</b> — kelnerzy od razu zobaczą zmiany.')],
                 ],
             }[S.step];
 
@@ -645,14 +645,14 @@
             });
 
             right.append(
-                h('div.side-sec', h('h4', icon('lightbulb'), 'Wskazówki'), tipBox),
+                h('div.side-sec', h('h4', icon('lightbulb'), _t('Wskazówki')), tipBox),
                 h('div.side-sec.summary',
-                    h('h4', icon('ruler-combined'), 'Podsumowanie'),
+                    h('h4', icon('ruler-combined'), _t('Podsumowanie')),
                     h('div.sum-grid',
-                        h('div', h('span', 'Powierzchnia'), h('b', m2 ? String(m2).replace('.', ',') + ' m²' : '—')),
-                        h('div', h('span', 'Elementy'), h('b', String(L.items.length))),
-                        h('div', h('span', 'Stoliki'), h('b', String(ed.tables.length))),
-                        h('div', h('span', 'Miejsca'), h('b', String(seats)))
+                        h('div', h('span', _t('Powierzchnia')), h('b', m2 ? String(m2).replace('.', ',') + ' m²' : '—')),
+                        h('div', h('span', _t('Elementy')), h('b', String(L.items.length))),
+                        h('div', h('span', _t('Stoliki')), h('b', String(ed.tables.length))),
+                        h('div', h('span', _t('Miejsca')), h('b', String(seats)))
                     )
                 )
             );
@@ -670,9 +670,9 @@
                 const keep = new Set(p.tables.map((t) => t.table_id).filter(Boolean));
                 const removed = f0.tables.filter((t) => !keep.has(t.table_id));
                 if (removed.length) {
-                    const ok = await confirm('Usunąć ' + removed.length + ' ' + plural(removed.length, 'stolik', 'stoliki', 'stolików') + '?',
-                        'Zapis usunie z systemu: ' + removed.map((t) => 'stolik ' + t.table_number).join(', ') + ' (razem z ich historią rachunków). Tego nie da się cofnąć.',
-                        { ok: 'Zapisz i usuń', kind: 'danger', icon: 'trash-can' });
+                    const ok = await confirm(_t('Usunąć {0} {1}?', [removed.length, plural(removed.length, 'stolik', 'stoliki', 'stolików')]),
+                        _t('Zapis usunie z systemu: {0} (razem z ich historią rachunków). Tego nie da się cofnąć.', [removed.map((t) => _t('stolik {0}', [t.table_number])).join(', ')]),
+                        { ok: _t('Zapisz i usuń'), kind: 'danger', icon: 'trash-can' });
                     if (!ok) return false;
                 }
             }
@@ -694,17 +694,17 @@
                 S.remoteChanged = false;
                 renderBanner();
                 renderTop();
-                toast('Plan zapisany. Kelnerzy widzą zmiany.', 'ok');
+                toast(_t('Plan zapisany. Kelnerzy widzą zmiany.'), 'ok');
                 Live.poke(true);
                 return true;
             } catch (e) {
                 if (e.status === 409 && e.payload && e.payload.conflict) {
                     const choice = await modal({
-                        title: 'Ktoś inny zmienił ten plan',
-                        body: 'W międzyczasie plan „' + ed.floor.floor_name + '” został zapisany z innego komputera.',
+                        title: _t('Ktoś inny zmienił ten plan'),
+                        body: _t('W międzyczasie plan „{0}” został zapisany z innego komputera.', [ed.floor.floor_name]),
                         actions: [
-                            { label: 'Wczytaj ich wersję', kind: 'ghost', value: 'reload' },
-                            { label: 'Nadpisz moją wersją', kind: 'danger', value: 'force' },
+                            { label: _t('Wczytaj ich wersję'), kind: 'ghost', value: 'reload' },
+                            { label: _t('Nadpisz moją wersją'), kind: 'danger', value: 'force' },
                         ],
                     });
                     if (choice === 'force') return save(true);
@@ -722,8 +722,8 @@
             banner.className = '';
             if (!S.remoteChanged) return;
             banner.className = 'planner-banner planner-banner-float';
-            banner.append(icon('triangle-exclamation'), h('span', 'Ktoś zmienił ten plan na innym urządzeniu. Twoje zmiany nie są jeszcze zapisane.'), h('span.spacer'),
-                h('button.btn.btn-sm', { type: 'button', onclick: async () => { S.editor.savedSnap = S.editor.snapshot(); await loadFloors(); openFloor(S.floorId); } }, 'Wczytaj ich wersję'));
+            banner.append(icon('triangle-exclamation'), h('span', _t('Ktoś zmienił ten plan na innym urządzeniu. Twoje zmiany nie są jeszcze zapisane.')), h('span.spacer'),
+                h('button.btn.btn-sm', { type: 'button', onclick: async () => { S.editor.savedSnap = S.editor.snapshot(); await loadFloors(); openFloor(S.floorId); } }, _t('Wczytaj ich wersję')));
         }
 
         function renderEmpty() {
@@ -733,9 +733,9 @@
             body.textContent = '';
             body.appendChild(h('div.empty.planner-empty',
                 h('div.empty-icon', icon('map')),
-                h('h3', 'Zacznij od dodania sali'),
-                h('p', 'Utwórz pierwsze piętro (np. „Parter”), narysuj jego kształt i ustaw stoliki. Zajmie to kilka minut.'),
-                h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: addFloor }, icon('plus'), 'Dodaj pierwszą salę')
+                h('h3', _t('Zacznij od dodania sali')),
+                h('p', _t('Utwórz pierwsze piętro (np. „Parter”), narysuj jego kształt i ustaw stoliki. Zajmie to kilka minut.')),
+                h('button.btn.btn-primary.btn-lg', { type: 'button', onclick: addFloor }, icon('plus'), _t('Dodaj pierwszą salę'))
             ));
         }
 
@@ -755,7 +755,7 @@
             if (f.floor_id !== S.editor.floor.floor_id) { openFloor(f.floor_id); return; }
             if (f.layout_rev !== S.editor.floor.layout_rev && f.layout_rev !== prevRev) {
                 if (S.editor.isDirty()) { S.remoteChanged = true; renderBanner(); }
-                else { openFloor(f.floor_id); toast('Plan został zaktualizowany na innym urządzeniu.', 'info'); }
+                else { openFloor(f.floor_id); toast(_t('Plan został zaktualizowany na innym urządzeniu.'), 'info'); }
             } else {
                 renderTop();
             }

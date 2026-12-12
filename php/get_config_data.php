@@ -37,7 +37,7 @@ foreach (db()->query('SELECT * FROM grades ORDER BY grade_id') as $g) {
 
 $employees = [];
 foreach (db()->query(
-    'SELECT e.employee_id, e.employee_name, e.employee_surname, e.grade_id, g.grade_name
+    'SELECT e.employee_id, e.employee_name, e.employee_surname, e.grade_id, e.language, g.grade_name
      FROM employees e LEFT JOIN grades g ON g.grade_id = e.grade_id
      ORDER BY e.employee_name, e.employee_surname'
 ) as $e) {
@@ -45,6 +45,7 @@ foreach (db()->query(
         'employee_id' => (int) $e['employee_id'],
         'employee_name' => $e['employee_name'],
         'employee_surname' => $e['employee_surname'],
+        'language' => (string) ($e['language'] ?? ''),
         'grade_id' => $e['grade_id'] === null ? null : (int) $e['grade_id'],
         'grade_name' => $e['grade_name'],
     ];
@@ -60,6 +61,7 @@ json_out([
         'restaurant_name' => restaurant_name(),
         'theme' => current_theme(),
         'floor_view' => get_setting('floor_view') === 'plan' ? 'plan' : 'grid',
+        'language' => default_language(),
         'logo' => get_logo_path(),
     ],
     'me' => (int) $me['employee_id'],

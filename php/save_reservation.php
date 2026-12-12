@@ -69,9 +69,9 @@ $stmt = db()->prepare(
 );
 $stmt->execute([':t' => $tableId, ':id' => $id, ':e' => $end, ':s' => $start]);
 if ($c = $stmt->fetch()) {
-    json_fail(sprintf(
-        'Stolik %s jest już zarezerwowany %s–%s (%s %s).',
-        $table['table_number'], substr($c['starts_at'], 11, 5), substr($c['ends_at'], 11, 5), $c['guest_first'], $c['guest_last']
+    json_fail(t(
+        'Stolik {0} jest już zarezerwowany {1}–{2} ({3} {4}).',
+        [$table['table_number'], substr($c['starts_at'], 11, 5), substr($c['ends_at'], 11, 5), $c['guest_first'], $c['guest_last']]
     ), 409);
 }
 
@@ -94,5 +94,7 @@ if ($id > 0) {
 
 bump_sync('orders');
 
-$warn = $guests > (int) $table['chairs'] ? ' Uwaga: stolik ma tylko ' . $table['chairs'] . ' miejsc.' : '';
-json_out(['success' => true, 'message' => 'Zapisano rezerwację.' . $warn, 'reservation_id' => $id]);
+$msg = $guests > (int) $table['chairs']
+    ? t('Zapisano rezerwację. Uwaga: stolik ma tylko {0} miejsc.', [$table['chairs']])
+    : t('Zapisano rezerwację.');
+json_out(['success' => true, 'message' => $msg, 'reservation_id' => $id]);

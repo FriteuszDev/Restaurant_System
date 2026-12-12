@@ -29,7 +29,7 @@ $stmt = db()->prepare(
 );
 $stmt->execute([':ip' => $ip, ':e' => (int) $employeeId]);
 if ((int) $stmt->fetchColumn() >= LOGIN_MAX_FAILS) {
-    json_fail('Za dużo nieudanych prób. Spróbuj ponownie za ' . LOGIN_WINDOW_MIN . ' minut.', 429);
+    json_fail(t('Za dużo nieudanych prób. Spróbuj ponownie za {0} minut.', [LOGIN_WINDOW_MIN]), 429);
 }
 
 $stmt = db()->prepare(

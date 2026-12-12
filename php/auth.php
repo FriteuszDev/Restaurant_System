@@ -6,6 +6,7 @@
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/themes.php';
 require_once __DIR__ . '/validate.php';
+require_once __DIR__ . '/i18n.php';
 
 /* ------------------------------------------------------------------ */
 /*  Błędy i nagłówki bezpieczeństwa                                     */
@@ -25,9 +26,9 @@ set_exception_handler(function (Throwable $e): void {
         if (!headers_sent()) {
             header('Content-Type: application/json; charset=utf-8');
         }
-        echo json_encode(['success' => false, 'message' => 'Wystąpił błąd serwera. Spróbuj ponownie.'], JSON_UNESCAPED_UNICODE);
+        echo json_encode(['success' => false, 'message' => t('Wystąpił błąd serwera. Spróbuj ponownie.')], JSON_UNESCAPED_UNICODE);
     } else {
-        echo 'Wystąpił błąd serwera. Spróbuj odświeżyć stronę.';
+        echo htmlspecialchars(t('Wystąpił błąd serwera. Spróbuj odświeżyć stronę.'), ENT_QUOTES, 'UTF-8');
     }
     exit();
 });
@@ -74,6 +75,10 @@ function json_out(array $payload, int $code = 200): void
     http_response_code($code);
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
+    // Komunikaty dla użytkownika zawsze w jego języku.
+    if (isset($payload['message']) && is_string($payload['message'])) {
+        $payload['message'] = t($payload['message']);
+    }
     echo json_encode($payload, JSON_UNESCAPED_UNICODE);
     exit();
 }
@@ -128,20 +133,20 @@ function grade_permission_flags(): array
 function grade_permission_labels(): array
 {
     return [
-        'waiter_access' => 'Panel kelnera',
-        'chef_access' => 'Panel kuchni',
-        'config_access' => 'Panel konfiguracji',
-        'add_dishes' => 'Dodawanie dań',
-        'edit_dishes' => 'Edycja dań',
-        'delete_dishes' => 'Usuwanie dań',
-        'add_employees' => 'Dodawanie pracowników',
-        'edit_employees' => 'Edycja pracowników',
-        'delete_employees' => 'Usuwanie pracowników',
-        'add_grades' => 'Dodawanie stanowisk',
-        'edit_grades' => 'Edycja stanowisk',
-        'delete_grades' => 'Usuwanie stanowisk',
-        'edit_tables' => 'Sala i stoliki',
-        'manage_settings' => 'Ustawienia i wygląd',
+        'waiter_access' => t('Panel kelnera'),
+        'chef_access' => t('Panel kuchni'),
+        'config_access' => t('Panel konfiguracji'),
+        'add_dishes' => t('Dodawanie dań'),
+        'edit_dishes' => t('Edycja dań'),
+        'delete_dishes' => t('Usuwanie dań'),
+        'add_employees' => t('Dodawanie pracowników'),
+        'edit_employees' => t('Edycja pracowników'),
+        'delete_employees' => t('Usuwanie pracowników'),
+        'add_grades' => t('Dodawanie stanowisk'),
+        'edit_grades' => t('Edycja stanowisk'),
+        'delete_grades' => t('Usuwanie stanowisk'),
+        'edit_tables' => t('Sala i stoliki'),
+        'manage_settings' => t('Ustawienia i wygląd'),
     ];
 }
 
@@ -162,7 +167,7 @@ function current_employee(): ?array
     if (!$loaded) {
         $loaded = true;
         $stmt = db()->prepare(
-            'SELECT e.employee_id, e.employee_name, e.employee_surname, e.grade_id,
+            'SELECT e.employee_id, e.employee_name, e.employee_surname, e.grade_id, e.language,
                     g.grade_name, ' . grade_permission_sql('g') . '
              FROM employees e
              LEFT JOIN grades g ON g.grade_id = e.grade_id
