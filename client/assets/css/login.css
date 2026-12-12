@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Logowanie
+   ========================================================================== */
+
+.login {
+    display: grid;
+    grid-template-columns: minmax(320px, 42%) 1fr;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+body.is-leaving .login { animation: fade-out .22s var(--ease) both; }
+
+.login-brand {
+    position: relative;
+    display: flex; flex-direction: column;
+    padding: 40px 48px;
+    background: var(--text);
+    color: var(--bg);
+    overflow: hidden;
+}
+.login-brand::before {
+    /* delikatna faktura: siatka planu sali */
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+        linear-gradient(color-mix(in oklab, var(--bg) 7%, transparent) 1px, transparent 1px),
+        linear-gradient(90deg, color-mix(in oklab, var(--bg) 7%, transparent) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(ellipse at 30% 70%, #000 0%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 30% 70%, #000 0%, transparent 75%);
+    pointer-events: none;
+}
+.login-brand::after {
+    content: '';
+    position: absolute;
+    width: 420px; height: 420px;
+    right: -140px; bottom: -160px;
+    border-radius: 50%;
+    border: 1px solid color-mix(in oklab, var(--accent) 60%, transparent);
+    box-shadow: 0 0 0 60px color-mix(in oklab, var(--accent) 6%, transparent), 0 0 0 120px color-mix(in oklab, var(--accent) 3%, transparent);
+    pointer-events: none;
+}
+.lb-top, .lb-center, .lb-foot { position: relative; z-index: 1; }
+.lb-mark { width: 52px; height: 52px; }
+.lb-mark.is-mono { background: var(--bg); color: var(--text); font-size: 1.1rem; }
+.lb-center { margin: auto 0; animation: rise var(--t-slow) var(--ease-out) both; }
+.lb-center .eyebrow { color: color-mix(in oklab, var(--bg) 55%, transparent); margin-bottom: 14px; }
+.lb-name {
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+    font-size: calc(clamp(2.4rem, 5vw, 4.2rem) * var(--head-scale));
+    line-height: 1;
+    max-width: 12ch;
+    overflow-wrap: anywhere;
+}
+.lb-time { margin-top: 22px; display: flex; flex-direction: column; gap: 2px; }
+.lb-time #lb-clock { font-size: 2rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.lb-time .muted { color: color-mix(in oklab, var(--bg) 60%, transparent); }
+.lb-time .muted::first-letter { text-transform: uppercase; }
+.lb-foot { font-size: .8rem; color: color-mix(in oklab, var(--bg) 50%, transparent); letter-spacing: .04em; }
+
+.login-panel {
+    display: flex; align-items: center; justify-content: center;
+    padding: 40px 24px;
+    overflow: auto;
+}
+.lp-inner {
+    width: min(560px, 100%);
+    display: flex; flex-direction: column; gap: 20px;
+}
+.lp-head h2 { font-size: calc(1.8rem * var(--head-scale)); margin-bottom: 6px; }
+.lp-alert {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: var(--r-m);
+    background: var(--danger-soft);
+    color: var(--danger);
+    font-size: .9rem; font-weight: 500;
+}
+.lp-alert.is-info { background: var(--info-soft); color: var(--text); }
+.lp-alert.is-info i { color: var(--info); margin-top: 3px; }
+
+.emp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+    max-height: 46vh;
+    overflow: auto;
+    padding: 3px;
+    margin: -3px;
+}
+.emp {
+    position: relative;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px;
+    border: var(--border-w) solid var(--line);
+    border-radius: var(--r-m);
+    background: var(--surface);
+    text-align: left;
+    box-shadow: var(--shadow-1);
+    transition: border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+}
+.emp:hover { border-color: var(--line-strong); transform: translateY(-1px); box-shadow: var(--shadow-2); }
+.emp .avatar { width: 40px; height: 40px; font-size: .85rem; transition: all var(--t-med) var(--ease); }
+.emp-text { display: flex; flex-direction: column; min-width: 0; }
+.emp-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.emp-role { font-size: .78rem; color: var(--text-3); }
+.emp-check {
+    margin-left: auto;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--accent); color: var(--on-accent);
+    font-size: .65rem;
+    opacity: 0; transform: scale(.4);
+    transition: all var(--t-med) var(--spring);
+}
+.emp.is-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), var(--shadow-2); background: var(--accent-soft); }
+.emp.is-active .avatar { background: var(--accent); color: var(--on-accent); }
+.emp.is-active .emp-check { opacity: 1; transform: none; }
+
+.lp-form { display: flex; flex-direction: column; gap: 14px; padding-top: 4px; }
+.pw { position: relative; }
+.pw .input { min-height: 52px; font-size: 1.05rem; padding-right: 48px; letter-spacing: .04em; }
+.pw .icon-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+.lp-error { color: var(--danger); font-size: .9rem; font-weight: 600; }
+.lp-form .btn-lg { justify-content: space-between; min-height: 54px; }
+.lp-form .btn.is-loading i { animation: nudge .6s var(--ease) infinite alternate; }
+@keyframes nudge { to { transform: translateX(4px); } }
+.shake { animation: shake .4s var(--ease); }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+@media (max-width: 860px) {
+    .login { grid-template-columns: 1fr; }
+    .login-brand { padding: 24px; min-height: auto; }
+    .lb-center { margin: 18px 0 0; }
+    .lb-name { font-size: 2.2rem; }
+    .lb-time, .lb-foot { display: none; }
+    .login-brand::after { display: none; }
+    .login-panel { align-items: flex-start; padding: 24px 16px; }
+    .emp-grid { max-height: none; }
+}

@@ -1,0 +1,313 @@
+/* ==========================================================================
+   20 motywów. Każdy definiuje tylko tokeny bazowe - komponenty w base.css
+   wyliczają z nich resztę (odcienie, cienie, stany).
+   ========================================================================== */
+
+/* 1. Atelier - ciepły papier, atrament, terakota */
+[data-theme="atelier"] {
+    color-scheme: light;
+    --bg: #f4efe6; --surface: #fbf8f2; --surface-2: #ffffff; --sunken: #ece5d8;
+    --line: #e2d9ca; --line-strong: #c9bca6;
+    --text: #1f1a14; --text-2: #6b6052; --text-3: #9a8e7d;
+    --accent: #b4532a; --on-accent: #ffffff;
+    --ok: #3f7d4e; --warn: #c27a12; --danger: #b3261e; --info: #3d6a8a;
+    --font-head: 'Fraunces', Georgia, serif; --font-body: 'Instrument Sans', system-ui, sans-serif;
+    --head-weight: 600; --head-tracking: -0.015em;
+    --radius: 12px;
+    --shadow-c: 60, 40, 15;
+    --plan-floor: #efe6d6; --plan-wall: #2b241c;
+}
+
+/* 2. Grafit - ciemny grafit, bursztyn */
+[data-theme="grafit"] {
+    color-scheme: dark;
+    --bg: #111111; --surface: #181818; --surface-2: #202020; --sunken: #0b0b0b;
+    --line: #2a2a2a; --line-strong: #3b3b3b;
+    --text: #f2efe9; --text-2: #a19d95; --text-3: #6d6a64;
+    --accent: #f2a93b; --on-accent: #1a1205;
+    --ok: #5cc489; --warn: #e9d26a; --danger: #ef5d55; --info: #6aa7f0;
+    --font-head: 'Manrope', system-ui, sans-serif; --font-body: 'Manrope', system-ui, sans-serif;
+    --head-weight: 800; --head-tracking: -0.025em;
+    --radius: 14px;
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #1b1b1b; --plan-wall: #ece6db; --plan-table: #2b2b2b;
+}
+
+/* 3. Nordic - chłodna biel, granat */
+[data-theme="nordic"] {
+    color-scheme: light;
+    --bg: #f2f4f7; --surface: #ffffff; --surface-2: #ffffff; --sunken: #e8ecf1;
+    --line: #e0e5ec; --line-strong: #c6cfdb;
+    --text: #0f1d33; --text-2: #55627a; --text-3: #8994a7;
+    --accent: #23468c; --on-accent: #ffffff;
+    --ok: #2e8b61; --warn: #c98a12; --danger: #c4362f; --info: #2f74c0;
+    --font-head: 'Figtree', system-ui, sans-serif; --font-body: 'Figtree', system-ui, sans-serif;
+    --head-weight: 800; --head-tracking: -0.02em;
+    --radius: 10px;
+    --shadow-c: 15, 29, 51;
+    --plan-floor: #edf1f6; --plan-wall: #0f1d33;
+}
+
+/* 4. Bistro - butelkowa zieleń, mosiądz */
+[data-theme="bistro"] {
+    color-scheme: dark;
+    --bg: #0f1f19; --surface: #142821; --surface-2: #1a3129; --sunken: #0a1712;
+    --line: #233c32; --line-strong: #34564a;
+    --text: #efe8d6; --text-2: #a9b3a3; --text-3: #6f7d72;
+    --accent: #c9a24a; --on-accent: #1a1405;
+    --ok: #7cc79a; --warn: #e2b75a; --danger: #e0705e; --info: #86b5c9;
+    --font-head: 'Cormorant Garamond', Georgia, serif; --font-body: 'Karla', system-ui, sans-serif;
+    --head-weight: 700; --head-tracking: 0;
+    --head-scale: 1.12;
+    --radius: 6px;
+    --shadow-c: 0, 8, 4;
+    --plan-floor: #173029; --plan-wall: #e9dfc4; --plan-table: #22413a;
+}
+
+/* 5. Espresso - kawa, krem, karmel */
+[data-theme="espresso"] {
+    color-scheme: dark;
+    --bg: #17110d; --surface: #201813; --surface-2: #2a2019; --sunken: #110c09;
+    --line: #33271f; --line-strong: #4a392d;
+    --text: #f3e9dc; --text-2: #b8a594; --text-3: #7f6d5e;
+    --accent: #d79a5b; --on-accent: #1b0f05;
+    --ok: #8fc28a; --warn: #e6c15c; --danger: #e06b55; --info: #8fb0d9;
+    --font-head: 'DM Serif Display', Georgia, serif; --font-body: 'DM Sans', system-ui, sans-serif;
+    --head-weight: 400; --head-tracking: 0;
+    --head-scale: 1.06;
+    --radius: 12px;
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #251c16; --plan-wall: #f0e2cf; --plan-table: #35291f;
+}
+
+/* 6. Porcelana - biel, czerń, jedna czerwień */
+[data-theme="porcelana"] {
+    color-scheme: light;
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #fafafa; --sunken: #f3f3f3;
+    --line: #e6e6e6; --line-strong: #cccccc;
+    --text: #0a0a0a; --text-2: #5c5c5c; --text-3: #9a9a9a;
+    --accent: #e5322d; --on-accent: #ffffff;
+    --ok: #1f8a4c; --warn: #d48806; --danger: #b91c1c; --info: #1d4ed8;
+    --font-head: 'Archivo', system-ui, sans-serif; --font-body: 'Archivo', system-ui, sans-serif;
+    --head-weight: 800; --head-tracking: -0.035em;
+    --radius: 2px;
+    --shadow-1: none; --shadow-2: 0 0 0 1px var(--line); --shadow-3: 0 24px 48px -24px rgba(0,0,0,.25), 0 0 0 1px var(--line);
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #f6f6f6; --plan-wall: #0a0a0a;
+}
+
+/* 7. Laguna - głęboki morski, koral */
+[data-theme="laguna"] {
+    color-scheme: dark;
+    --bg: #08191c; --surface: #0d2327; --surface-2: #122d32; --sunken: #051214;
+    --line: #1b3a40; --line-strong: #285159;
+    --text: #e6f3f1; --text-2: #98b7b5; --text-3: #5e7f7e;
+    --accent: #ff7a59; --on-accent: #2a0d05;
+    --ok: #4fd1a5; --warn: #f6c454; --danger: #ff5d6c; --info: #5cc8ff;
+    --font-head: 'Outfit', system-ui, sans-serif; --font-body: 'Outfit', system-ui, sans-serif;
+    --head-weight: 600; --head-tracking: -0.015em;
+    --radius: 16px;
+    --shadow-c: 0, 6, 8;
+    --plan-floor: #10292e; --plan-wall: #d9efec; --plan-table: #183a40;
+}
+
+/* 8. Sakura - pudrowy róż, śliwka */
+[data-theme="sakura"] {
+    color-scheme: light;
+    --bg: #f8f1f0; --surface: #fffafa; --surface-2: #ffffff; --sunken: #f0e4e3;
+    --line: #ead9d8; --line-strong: #d9bfbe;
+    --text: #2b1a22; --text-2: #775e68; --text-3: #a8919a;
+    --accent: #8e3b5f; --on-accent: #ffffff;
+    --ok: #4b8b6a; --warn: #c58a2b; --danger: #c0392b; --info: #5a6fb0;
+    --font-head: 'Zen Kaku Gothic New', system-ui, sans-serif; --font-body: 'Zen Kaku Gothic New', system-ui, sans-serif;
+    --head-weight: 700; --head-tracking: 0;
+    --radius: 18px;
+    --shadow-c: 90, 40, 60;
+    --plan-floor: #f6ebea; --plan-wall: #4a2a38;
+}
+
+/* 9. Terminal - czerń, fosfor, monospace */
+[data-theme="terminal"] {
+    color-scheme: dark;
+    --bg: #050805; --surface: #0a0f0a; --surface-2: #0f160f; --sunken: #020402;
+    --line: #1a2a1a; --line-strong: #2c462c;
+    --text: #c8f7c5; --text-2: #7fb27c; --text-3: #4d744b;
+    --accent: #39ff88; --on-accent: #031a0b;
+    --ok: #39ff88; --warn: #ffd447; --danger: #ff4f4f; --info: #4fd2ff;
+    --font-head: 'JetBrains Mono', ui-monospace, monospace; --font-body: 'JetBrains Mono', ui-monospace, monospace;
+    --head-weight: 700; --head-tracking: 0; --head-case: uppercase;
+    --fs-base: 14px;
+    --radius: 0px;
+    --shadow-1: none; --shadow-2: 0 0 0 1px var(--line-strong); --shadow-3: 0 0 0 1px var(--accent), 0 0 32px -8px rgba(57,255,136,.35);
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #0b130b; --plan-wall: #39ff88; --plan-table: #112311;
+}
+
+/* 10. Beton - brutalizm */
+[data-theme="beton"] {
+    color-scheme: light;
+    --bg: #f1eee6; --surface: #fffdf7; --surface-2: #ffffff; --sunken: #e7e2d6;
+    --line: #111111; --line-strong: #111111;
+    --text: #111111; --text-2: #3d3d3d; --text-3: #6e6e6e;
+    --accent: #ffd400; --on-accent: #111111;
+    --ok: #00a35c; --warn: #ff8a00; --danger: #e5231f; --info: #2563eb;
+    --font-head: 'Space Grotesk', system-ui, sans-serif; --font-body: 'Space Grotesk', system-ui, sans-serif;
+    --head-weight: 700; --head-tracking: -0.02em; --head-case: uppercase;
+    --radius: 0px; --border-w: 2px;
+    --shadow-1: 2px 2px 0 #111; --shadow-2: 4px 4px 0 #111; --shadow-3: 8px 8px 0 #111;
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #fffdf7; --plan-wall: #111111;
+}
+
+/* 11. Oliwka - szałwia, len */
+[data-theme="oliwka"] {
+    color-scheme: light;
+    --bg: #eef0e6; --surface: #f8f9f2; --surface-2: #ffffff; --sunken: #e3e7d7;
+    --line: #d9ddca; --line-strong: #bfc5aa;
+    --text: #1f2416; --text-2: #5d6650; --text-3: #8c947c;
+    --accent: #5c6b2f; --on-accent: #ffffff;
+    --ok: #3d7f4a; --warn: #b9811c; --danger: #a8362a; --info: #3d6d8a;
+    --font-head: 'Work Sans', system-ui, sans-serif; --font-body: 'Work Sans', system-ui, sans-serif;
+    --head-weight: 600; --head-tracking: -0.02em;
+    --radius: 10px;
+    --shadow-c: 40, 50, 20;
+    --plan-floor: #eaeddf; --plan-wall: #2c331f;
+}
+
+/* 12. Bordo - wino, różowe złoto */
+[data-theme="bordo"] {
+    color-scheme: dark;
+    --bg: #160b10; --surface: #1f1016; --surface-2: #29161e; --sunken: #10070b;
+    --line: #351d27; --line-strong: #4d2b38;
+    --text: #f6e9ec; --text-2: #c3a3ad; --text-3: #85656f;
+    --accent: #e2a48f; --on-accent: #2a1008;
+    --ok: #8fcf9f; --warn: #edc46a; --danger: #ff6b6b; --info: #9db8ee;
+    --font-head: 'Playfair Display', Georgia, serif; --font-body: 'Lato', system-ui, sans-serif;
+    --head-weight: 600; --head-tracking: 0;
+    --radius: 8px;
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #24121a; --plan-wall: #f1d6cc; --plan-table: #36202b;
+}
+
+/* 13. Łupek - stalowy błękit, mięta */
+[data-theme="lupek"] {
+    color-scheme: dark;
+    --bg: #1b2027; --surface: #222831; --surface-2: #2a313b; --sunken: #151a20;
+    --line: #313945; --line-strong: #434d5b;
+    --text: #e8edf3; --text-2: #9aa6b5; --text-3: #66717f;
+    --accent: #5fd3a6; --on-accent: #06261a;
+    --ok: #5fd3a6; --warn: #f2c45a; --danger: #f2706b; --info: #73aef5;
+    --font-head: 'IBM Plex Sans', system-ui, sans-serif; --font-body: 'IBM Plex Sans', system-ui, sans-serif;
+    --head-weight: 600; --head-tracking: -0.01em;
+    --radius: 8px;
+    --shadow-c: 5, 8, 12;
+    --plan-floor: #262d36; --plan-wall: #dfe7f0; --plan-table: #343c48;
+}
+
+/* 14. Piaskowiec - piasek, palony pomarańcz */
+[data-theme="piaskowiec"] {
+    color-scheme: light;
+    --bg: #efe6d8; --surface: #f8f2e8; --surface-2: #fffaf2; --sunken: #e5d9c5;
+    --line: #dccfb8; --line-strong: #c4b192;
+    --text: #2a1e12; --text-2: #6e5a43; --text-3: #9c8a72;
+    --accent: #c4561d; --on-accent: #ffffff;
+    --ok: #4a7d3c; --warn: #b8860b; --danger: #b02a1c; --info: #3e6b8c;
+    --font-head: 'Bricolage Grotesque', system-ui, sans-serif; --font-body: 'Bricolage Grotesque', system-ui, sans-serif;
+    --head-weight: 700; --head-tracking: -0.025em;
+    --radius: 14px;
+    --shadow-c: 70, 45, 15;
+    --plan-floor: #f1e7d6; --plan-wall: #3a2a18;
+}
+
+/* 15. Kontrast - maksymalna czytelność */
+[data-theme="kontrast"] {
+    color-scheme: dark;
+    --bg: #000000; --surface: #0b0b0b; --surface-2: #161616; --sunken: #000000;
+    --line: #5c5c5c; --line-strong: #ffffff;
+    --text: #ffffff; --text-2: #e3e3e3; --text-3: #b8b8b8;
+    --accent: #ffe600; --on-accent: #000000;
+    --ok: #3dff8a; --warn: #ffb000; --danger: #ff4d4d; --info: #59c7ff;
+    --font-head: 'Atkinson Hyperlegible', system-ui, sans-serif; --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    --head-weight: 700; --head-tracking: 0;
+    --fs-base: 17px;
+    --radius: 6px; --border-w: 2px;
+    --shadow-1: none; --shadow-2: none; --shadow-3: 0 0 0 2px #fff;
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #111111; --plan-wall: #ffffff; --plan-table: #222222;
+}
+
+/* 16. Mono - same szarości */
+[data-theme="mono"] {
+    color-scheme: light;
+    --bg: #f5f5f4; --surface: #ffffff; --surface-2: #fafaf9; --sunken: #ededec;
+    --line: #e5e5e4; --line-strong: #cfcfcd;
+    --text: #171717; --text-2: #5a5a58; --text-3: #94948f;
+    --accent: #171717; --on-accent: #ffffff;
+    --ok: #15803d; --warn: #b45309; --danger: #b91c1c; --info: #1d4ed8;
+    --font-head: 'Geist', system-ui, sans-serif; --font-body: 'Geist', system-ui, sans-serif;
+    --head-weight: 600; --head-tracking: -0.03em;
+    --radius: 8px;
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #f1f1f0; --plan-wall: #171717;
+}
+
+/* 17. Żar - kuchnia, rozżarzony pomarańcz */
+[data-theme="zar"] {
+    color-scheme: dark;
+    --bg: #0c0b0a; --surface: #151311; --surface-2: #1d1a17; --sunken: #070605;
+    --line: #2a2622; --line-strong: #3e3832;
+    --text: #f5efe8; --text-2: #b2a79b; --text-3: #75695e;
+    --accent: #ff5a1f; --on-accent: #ffffff;
+    --ok: #4ade80; --warn: #fbbf24; --danger: #ef4444; --info: #60a5fa;
+    --font-head: 'Barlow Condensed', system-ui, sans-serif; --font-body: 'Barlow', system-ui, sans-serif;
+    --head-weight: 700; --head-tracking: 0.02em; --head-case: uppercase;
+    --head-scale: 1.1;
+    --radius: 4px;
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #1a1714; --plan-wall: #f5efe8; --plan-table: #28231f;
+}
+
+/* 18. Len - ciepła szarość, musztarda */
+[data-theme="len"] {
+    color-scheme: light;
+    --bg: #ecebe7; --surface: #f7f6f3; --surface-2: #ffffff; --sunken: #e2e0da;
+    --line: #dad7cf; --line-strong: #c2beb3;
+    --text: #23221f; --text-2: #625f57; --text-3: #95918a;
+    --accent: #c99a1e; --on-accent: #1e1702;
+    --ok: #3f7f52; --warn: #c26a12; --danger: #b3332a; --info: #3c6c9a;
+    --font-head: 'Lexend', system-ui, sans-serif; --font-body: 'Lexend', system-ui, sans-serif;
+    --head-weight: 600; --head-tracking: -0.02em;
+    --radius: 12px;
+    --shadow-c: 40, 35, 25;
+    --plan-floor: #efede8; --plan-wall: #23221f;
+}
+
+/* 19. Miedź - antracyt, miedź */
+[data-theme="miedz"] {
+    color-scheme: dark;
+    --bg: #141210; --surface: #1c1916; --surface-2: #24201c; --sunken: #0e0c0b;
+    --line: #2e2925; --line-strong: #443c35;
+    --text: #f1ebe4; --text-2: #aca196; --text-3: #74695f;
+    --accent: #d0814a; --on-accent: #1d0e04;
+    --ok: #7ccf95; --warn: #e8c060; --danger: #ec6a5e; --info: #7fb1e3;
+    --font-head: 'Sora', system-ui, sans-serif; --font-body: 'Sora', system-ui, sans-serif;
+    --head-weight: 600; --head-tracking: -0.025em;
+    --radius: 10px;
+    --shadow-c: 0, 0, 0;
+    --plan-floor: #211d19; --plan-wall: #efd9c6; --plan-table: #2f2925;
+}
+
+/* 20. Diner - krem, morska zieleń, ketchup */
+[data-theme="diner"] {
+    color-scheme: light;
+    --bg: #fbf4e4; --surface: #fffaf0; --surface-2: #ffffff; --sunken: #f2e8d2;
+    --line: #ead9b8; --line-strong: #d4bd8f;
+    --text: #1e2a2a; --text-2: #4f5f5d; --text-3: #8a9593;
+    --accent: #0f7b6c; --on-accent: #ffffff;
+    --ok: #2f8f4e; --warn: #e0a100; --danger: #d6402c; --info: #2d6cb0;
+    --font-head: 'Rubik', system-ui, sans-serif; --font-body: 'Rubik', system-ui, sans-serif;
+    --head-weight: 700; --head-tracking: -0.01em;
+    --radius: 16px; --border-w: 1.5px;
+    --shadow-c: 90, 60, 10;
+    --plan-floor: #fbf1db; --plan-wall: #1e2a2a;
+}
