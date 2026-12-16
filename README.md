@@ -392,7 +392,7 @@ Restaurant System is a browser-based restaurant app with three panels: **Floor**
 
 ## Autor / Credits
 
-Stworzone przez **Click4Code**, kontakt: [click4code.pl@gmail.com](mailto:click4code.pl@gmail.com). Informacja z logo jest dyskretnie na dole menu w *Konfiguracji* (na telefonie na końcu *Ustawień*) i na dole instalatora, więc nie przeszkadza w pracy.
+Stworzone przez **Click4Code**, kontakt: [click4code.pl@gmail.com](mailto:click4code.pl@gmail.com).
 
 Created by **Click4Code**, contact: [click4code.pl@gmail.com](mailto:click4code.pl@gmail.com).
 
