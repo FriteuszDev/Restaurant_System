@@ -1,7 +1,4 @@
-/* ==========================================================================
-   20 motywów. Każdy definiuje tylko tokeny bazowe - komponenty w base.css
-   wyliczają z nich resztę (odcienie, cienie, stany).
-   ========================================================================== */
+/* Motywy definiują tylko tokeny bazowe - resztę wylicza base.css. */
 
 /* 1. Atelier - ciepły papier, atrament, terakota */
 [data-theme="atelier"] {

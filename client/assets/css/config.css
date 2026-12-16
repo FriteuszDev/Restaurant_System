@@ -1,6 +1,4 @@
-/* ==========================================================================
-   Panel konfiguracji
-   ========================================================================== */
+/* Panel konfiguracji */
 
 .config {
     display: grid;
@@ -35,6 +33,53 @@
 }
 
 .cfg-main { overflow: auto; min-height: 0; padding: 26px 32px 40px; }
+
+/* Autor (Click4Code) */
+.cfg-credit {
+    margin-top: auto;
+    display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+    padding: 14px 12px 4px;
+    border-top: var(--border-w) solid var(--line);
+    color: var(--text-3);
+    font-size: .72rem;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: color var(--t-fast) var(--ease);
+}
+.cfg-credit:hover { color: var(--text-2); }
+.cfg-credit:focus-visible { outline: none; box-shadow: var(--focus); border-radius: var(--r-s); }
+.c4c-logo {
+    display: inline-block;
+    width: 48px; height: 28px;
+    background: currentColor;
+    -webkit-mask: url("../../images/click4code.png") left center / contain no-repeat;
+    mask: url("../../images/click4code.png") left center / contain no-repeat;
+}
+[dir="rtl"] .c4c-logo { -webkit-mask-position: right center; mask-position: right center; }
+.cc-mail { font-family: var(--font-mono); font-size: .68rem; overflow-wrap: anywhere; }
+.set-credit { display: none; }
+
+/* Wymuszona zmiana fabrycznego hasła */
+.force-note {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 12px 14px;
+    border-radius: var(--r-s);
+    background: var(--warn-soft);
+    color: var(--text);
+    font-size: .9rem;
+}
+.force-note i { color: var(--warn); margin-top: 3px; }
+.input.is-attention {
+    border-color: var(--accent);
+    animation: attention 1.6s var(--ease) infinite;
+}
+.input.is-attention:focus { animation: none; box-shadow: var(--focus); }
+tr.is-attention td { background: var(--accent-soft); }
+@keyframes attention {
+    0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 45%, transparent); }
+    50% { box-shadow: 0 0 0 5px color-mix(in oklab, var(--accent) 12%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .input.is-attention { animation: none; box-shadow: var(--focus); } }
 .config[data-section="floor"] .cfg-main { padding: 16px 18px; overflow: hidden; }
 .cfg-floor { height: 100%; }
 
@@ -243,6 +288,8 @@
     .config { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
     .cfg-nav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: var(--border-w) solid var(--line); padding: 8px; }
     .cfg-link { white-space: nowrap; }
+    .cfg-nav > .cfg-credit { display: none; }
+    .set-credit { display: flex; margin-top: 8px; border-top: 0; align-items: center; }
     .cfg-link.is-active::before { display: none; }
     .cfg-main { padding: 18px 14px 32px; }
     .config[data-section="floor"] .cfg-main { overflow: auto; }

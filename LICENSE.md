@@ -56,7 +56,7 @@ Bez uprzedniej, wyraźnej zgody Autora wyrażonej na piśmie lub w formie dokume
 Jeżeli Oprogramowanie zostało opublikowane w serwisie, którego regulamin przewiduje określone uprawnienia użytkowników (np. wyświetlanie kodu lub wykonanie kopii typu „fork” w ramach serwisu), uprawnienia te przysługują wyłącznie w zakresie bezwzględnie wynikającym z takiego regulaminu. Nie dają one żadnych dodatkowych praw do korzystania z Oprogramowania poza tym serwisem ani w zakresie wykraczającym poza niniejszą licencję.
 
 ### 5. Elementy osób trzecich
-Oprogramowanie może korzystać z zewnętrznych bibliotek, czcionek i ikon (np. Font Awesome, Google Fonts) ładowanych z serwerów ich dostawców. Elementy te podlegają własnym licencjom ich właścicieli i nie są objęte niniejszą licencją. Niniejsza licencja nie ogranicza praw wynikających z tamtych licencji.
+Oprogramowanie może korzystać z zewnętrznych bibliotek, czcionek i ikon (np. Font Awesome, Google Fonts) ładowanych z serwerów ich dostawców, a także flagi państw z projektu flag-icons (licencja MIT, plik `client/images/flags/LICENSE-flag-icons.txt`). Elementy te podlegają własnym licencjom ich właścicieli i nie są objęte niniejszą licencją. Niniejsza licencja nie ogranicza praw wynikających z tamtych licencji.
 
 ### 6. Brak gwarancji i odpowiedzialności
 6.1. Oprogramowanie jest udostępniane w stanie, w jakim się znajduje („tak jak jest”), bez jakichkolwiek gwarancji, wyraźnych ani dorozumianych, w tym gwarancji przydatności do określonego celu, bezbłędności lub nienaruszania praw osób trzecich.
@@ -133,7 +133,7 @@ Without the Author's prior, express permission given in writing or in documentar
 If the Software is published on a platform whose terms of service grant users certain rights (e.g. viewing the code or creating a "fork" within the platform), those rights apply only to the extent strictly required by those terms. They grant no additional right to use the Software outside that platform or beyond the scope of this license.
 
 ### 5. Third-party components
-The Software may use external libraries, fonts and icons (e.g. Font Awesome, Google Fonts) loaded from their providers' servers. These components are subject to their owners' own licenses and are not covered by this license. This license does not limit any rights granted under those licenses.
+The Software may use external libraries, fonts and icons (e.g. Font Awesome, Google Fonts) loaded from their providers' servers, as well as country flags from the flag-icons project (MIT license, file `client/images/flags/LICENSE-flag-icons.txt`). These components are subject to their owners' own licenses and are not covered by this license. This license does not limit any rights granted under those licenses.
 
 ### 6. No warranty and limitation of liability
 6.1. The Software is provided "as is", without warranty of any kind, express or implied, including warranties of fitness for a particular purpose, freedom from errors, or non-infringement.

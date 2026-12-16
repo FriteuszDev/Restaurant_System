@@ -1,8 +1,4 @@
-/* ==========================================================================
-   i18n.js - tłumaczenia interfejsu
-   Słownik bieżącego języka wstawia serwer (window.I18N, patrz php/i18n.php).
-   Kluczem jest polski tekst; brak tłumaczenia = tekst polski.
-   ========================================================================== */
+// Tłumaczenia: słownik wstawia serwer (window.I18N, php/i18n.php). Kluczem jest polski tekst.
 (function () {
     'use strict';
 

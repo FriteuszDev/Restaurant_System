@@ -1,6 +1,4 @@
-/* ==========================================================================
-   Rezerwacje: oś czasu, wyszukiwarka wolnych stolików, formularze
-   ========================================================================== */
+// Rezerwacje: oś czasu, wyszukiwarka wolnych stolików, formularze
 (function () {
     'use strict';
 
@@ -20,9 +18,7 @@
         loading: null,
     };
 
-    /* ---------------------------------------------------------------- */
-    /*  Daty                                                              */
-    /* ---------------------------------------------------------------- */
+    // Daty
 
     const pad = (n) => String(n).padStart(2, '0');
     const dateStr = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -54,9 +50,7 @@
         return rel ? rel + ', ' + txt : txt.charAt(0).toUpperCase() + txt.slice(1);
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Dane                                                              */
-    /* ---------------------------------------------------------------- */
+    // Dane
 
     async function load(date) {
         const res = await api.get('get_reservations.php', { date: date || R.date });
@@ -90,9 +84,7 @@
             .sort((a, b) => a.fit - b.fit || String(a.table_number).localeCompare(String(b.table_number), 'pl', { numeric: true }));
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Ekran                                                             */
-    /* ---------------------------------------------------------------- */
+    // Ekran
 
     function init(ctx) {
         R.ctx = ctx;
@@ -142,7 +134,7 @@
         renderFinderResults();
     }
 
-    /* ---------- Wyszukiwarka ---------- */
+    /* Wyszukiwarka */
 
     function renderFinder() {
         const box = $('#res-finder');
@@ -244,7 +236,7 @@
         box.appendChild(list);
     }
 
-    /* ---------- Oś czasu ---------- */
+    /* Oś czasu */
 
     function renderTimeline() {
         const box = $('#timeline');
@@ -333,7 +325,6 @@
 
         const scroll = h('div.tl-scroll', grid);
         box.appendChild(scroll);
-        // przewiń do bieżącej godziny
         requestAnimationFrame(() => {
             if (R.date === today()) scroll.scrollLeft = Math.max(0, xOf(new Date(serverNow())) - 2 * HOUR_W);
         });
@@ -349,7 +340,7 @@
         sc.scrollTo({ top: Math.max(0, top), left: Math.max(0, left), behavior: 'smooth' });
     }
 
-    /* ---------- Lista ---------- */
+    /* Lista */
 
     const STATUS = {
         booked: [_t('Zarezerwowany'), 'badge-accent'],
@@ -382,9 +373,7 @@
         });
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Formularz rezerwacji                                              */
-    /* ---------------------------------------------------------------- */
+    // Formularz rezerwacji
 
     async function openForm(pre) {
         const r = pre.reservation || null;
@@ -429,7 +418,6 @@
             const opt = [...table.options].find((o) => o.value === keep && !o.disabled);
             if (opt) table.value = keep;
             else {
-                // automatycznie najlepszy pasujący
                 const best = all.find((t) => t.free && t.chairs >= guests);
                 table.value = best ? String(best.table_id) : '';
                 if (keep && !opt) tableHint.textContent = _t('Wybrany wcześniej stolik jest zajęty w tym czasie — zaproponowałem inny.');
@@ -500,9 +488,7 @@
         });
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Szczegóły                                                         */
-    /* ---------------------------------------------------------------- */
+    // Szczegóły
 
     async function openDetails(r) {
         const st = STATUS[r.status] || [r.status, ''];

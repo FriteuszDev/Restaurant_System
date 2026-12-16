@@ -5,7 +5,7 @@
  * Pliki: lang/<kod>.json  ->  {"code","name","native","dir","locale","strings":{"polski tekst":"tłumaczenie"}}
  * Lista języków: lang/languages.json
  *
- * Język domyślny ustawia się w Konfiguracji -> Wygląd (settings.language).
+ * Język domyślny: settings.language (Konfiguracja -> Ustawienia).
  * Każdy pracownik może mieć własny (employees.language, NULL = domyślny restauracji).
  */
 
@@ -55,7 +55,8 @@ function language_data(string $code): array
     return $cache[$code];
 }
 
-/** Domyślny język restauracji. */
+require_once __DIR__ . '/currency.php';
+
 function default_language(): string
 {
     try {
@@ -124,6 +125,7 @@ function i18n_boot(): array
         'default' => default_language(),
         'locale' => (string) ($d['locale'] ?? 'pl-PL'),
         'dir' => ($d['dir'] ?? 'ltr') === 'rtl' ? 'rtl' : 'ltr',
+        'currency' => currency_boot(),
         'dict' => $lang === DEFAULT_LANGUAGE ? new stdClass() : ($d['strings'] ?: new stdClass()),
         'languages' => array_map(fn ($l) => [
             'code' => $l['code'], 'name' => $l['name'] ?? $l['code'], 'native' => $l['native'] ?? $l['code'],

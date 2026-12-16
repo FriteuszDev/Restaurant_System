@@ -1,10 +1,8 @@
-/* ==========================================================================
-   Panel konfiguracji
-   ========================================================================== */
+// Panel konfiguracji
 (function () {
     'use strict';
 
-    const { h, icon, $, $$, money, plural, normalize, asset, api, act, toast, modal, confirm, prompt, Live, Theme, check, validate, bindPrice, bindName, bindLabel } = window.UI;
+    const { h, icon, $, $$, money, plural, normalize, asset, api, act, toast, modal, confirm, prompt, Live, Theme, check, validate, invalid, bindPrice, bindName, bindLabel } = window.UI;
     const APP = window.APP;
     const CAN = APP.can;
 
@@ -19,9 +17,7 @@
 
     const main = () => $('#cfg-main');
 
-    /* ---------------------------------------------------------------- */
-    /*  Dane                                                              */
-    /* ---------------------------------------------------------------- */
+    // Dane
 
     let loading = null;
     async function loadData() {
@@ -42,9 +38,7 @@
         }).catch((e) => toast(e.message, 'error'));
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Nawigacja                                                         */
-    /* ---------------------------------------------------------------- */
+    // Nawigacja
 
     async function go(section, push = true) {
         if (!APP.sections.includes(section)) section = APP.sections[0];
@@ -68,6 +62,7 @@
         }
         if (section === 'grades') { animateGrades = true; if (!gradesDirty()) discardGrades(); }
         if (S.planner && section !== 'floor') { S.planner.destroy(); S.planner = null; }
+        if (S.section === 'stats' && section !== 'stats' && window.Stats) Stats.unmount();
         S.section = section;
         $$('.cfg-link').forEach((a) => a.classList.toggle('is-active', a.dataset.section === section));
         if (push) history.replaceState(null, '', '#' + section);
@@ -84,6 +79,11 @@
                 m.appendChild(wrap);
                 S.planner = PlannerUI.mount(wrap);
             }
+            return;
+        }
+        if (S.section === 'stats') {
+            // Statystyki mają własne dane i odświeżanie - montujemy raz.
+            if (animate || !m.querySelector('.st')) Stats.mount(m);
             return;
         }
         if (!S.data) return;
@@ -110,9 +110,7 @@
         return h('span.perm-note', icon('lock'), ' ' + text);
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Menu                                                              */
-    /* ---------------------------------------------------------------- */
+    // Menu
 
     function viewMenu() {
         const { dishes, categories } = S.data;
@@ -216,7 +214,7 @@
             title: d ? _t('Edytuj danie') : _t('Nowe danie'),
             body: h('div.form-grid',
                 h('div.field.span-2', h('label', _t('Nazwa')), name),
-                h('div.field', h('label', _t('Cena (zł)')), price),
+                h('div.field', h('label', _t('Cena ({0})', [UI.currency.symbol])), price),
                 h('div.field', h('label', _t('Kategoria')), cat),
                 h('div.field.span-2', h('label', _t('Opis')), desc),
                 h('div.field.span-2', preview, file, removeBtn)
@@ -251,9 +249,7 @@
         try { await act('delete_dish.php', { dish_id: d.dish_id }); refresh(['menu']); } catch (e) { /* */ }
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Kategorie                                                         */
-    /* ---------------------------------------------------------------- */
+    // Kategorie
 
     function viewCategories() {
         const { categories, dishes } = S.data;
@@ -297,9 +293,7 @@
         try { await act('delete_category.php', { category_id: c.category_id }); refresh(['categories', 'menu']); } catch (e) { /* */ }
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Pracownicy                                                        */
-    /* ---------------------------------------------------------------- */
+    // Pracownicy
 
     function viewEmployees() {
         const { employees } = S.data;
@@ -315,7 +309,7 @@
         employees.forEach((e) => {
             const name = e.employee_name + ' ' + e.employee_surname;
             const me = e.employee_id === S.data.me;
-            tb.appendChild(h('tr',
+            tb.appendChild(h('tr', { 'data-employee': String(e.employee_id) },
                 h('td', h('div.person', h('span.avatar', name.split(' ').map((p) => p[0]).join('').slice(0, 2).toUpperCase()), h('b', name), me ? h('span.badge.badge-accent', _t('Ty')) : null)),
                 h('td', e.grade_name ? h('span.badge', e.grade_name) : h('span.faint', '—')),
                 h('td.num.muted', '#' + e.employee_id),
@@ -362,14 +356,54 @@
         });
     }
 
+    /**
+     * Fabryczne hasło (np. pierwsze logowanie jako „Admin Admin”): sekcja Pracownicy,
+     * podświetlony wiersz i okno edycji, którego nie da się zamknąć przed zmianą hasła.
+     * Serwer i tak blokuje inne akcje do tego czasu (must_change_password w auth.php).
+     */
+    function forcePasswordChange() {
+        if (APP.sections.includes('employees')) go('employees');
+        const meData = (S.data.employees || []).find((x) => x.employee_id === APP.me.id);
+        setTimeout(() => {
+            const row = document.querySelector('tr[data-employee="' + APP.me.id + '"]');
+            if (row) { row.classList.add('is-attention'); row.scrollIntoView({ block: 'center' }); }
+        }, 80);
+
+        const [first, ...rest] = String(APP.me.name || '').split(' ');
+        const pw = h('input.input.is-attention', { type: 'password', autocomplete: 'new-password', maxLength: 72, placeholder: _t('4-72 znaki') });
+        const pw2 = h('input.input', { type: 'password', autocomplete: 'new-password', maxLength: 72 });
+        modal({
+            title: _t('Ustaw nowe hasło'),
+            dismissable: false,
+            guard: false,
+            body: h('div.form-grid',
+                h('p.span-2.force-note', icon('shield-halved'), h('span', _t('To konto ma hasło fabryczne. Zanim zaczniesz pracę, ustaw własne hasło - do tego czasu reszta systemu jest zablokowana.'))),
+                h('div.field', h('label', _t('Imię')), h('input.input', { value: meData ? meData.employee_name : first, disabled: true })),
+                h('div.field', h('label', _t('Nazwisko')), h('input.input', { value: meData ? meData.employee_surname : rest.join(' '), disabled: true })),
+                h('div.field', h('label', _t('Nowe hasło')), pw),
+                h('div.field', h('label', _t('Powtórz nowe hasło')), pw2)
+            ),
+            onOpen: () => setTimeout(() => pw.focus(), 60),
+            actions: [
+                { label: _t('Zmień hasło'), kind: 'primary', icon: 'key', handler: async () => {
+                    if (!validate([[pw, 'password', false]])) return false;
+                    if (pw.value !== pw2.value) { invalid(pw2, _t('Hasła nie są takie same.')); return false; }
+                    try {
+                        await act('change_password.php', { password: pw.value, password_repeat: pw2.value });
+                    } catch (er) { return false; }
+                    setTimeout(() => window.location.reload(), 900);
+                    return true;
+                } },
+            ],
+        });
+    }
+
     async function deleteEmployee(e) {
         if (!(await confirm(_t('Usunąć {0} {1}?', [e.employee_name, e.employee_surname]), _t('Pracownik nie będzie mógł się zalogować. Historia jego zamówień zostanie zachowana.'), { ok: _t('Usuń'), kind: 'danger', icon: 'user-minus' }))) return;
         try { await act('delete_employee.php', { employee_id: e.employee_id }); refresh(['employees']); } catch (er) { /* */ }
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Stanowiska                                                        */
-    /* ---------------------------------------------------------------- */
+    // Stanowiska
 
     const PERM_GROUPS = [
         { title: _t('Dostęp do paneli'), icon: 'door-open', flags: ['waiter_access', 'chef_access', 'config_access'] },
@@ -377,10 +411,14 @@
         { title: _t('Pracownicy'), icon: 'user-group', flags: ['add_employees', 'edit_employees', 'delete_employees'] },
         { title: _t('Stanowiska'), icon: 'user-shield', flags: ['add_grades', 'edit_grades', 'delete_grades'] },
         { title: _t('Restauracja'), icon: 'store', flags: ['edit_tables', 'manage_settings'] },
+        { title: _t('Statystyki'), icon: 'chart-pie', flags: ['view_stats', 'delete_stats'] },
     ];
-    const CONFIG_SUB = ['add_dishes', 'edit_dishes', 'delete_dishes', 'add_employees', 'edit_employees', 'delete_employees', 'add_grades', 'edit_grades', 'delete_grades', 'edit_tables', 'manage_settings'];
+    const CONFIG_SUB = ['add_dishes', 'edit_dishes', 'delete_dishes', 'add_employees', 'edit_employees', 'delete_employees', 'add_grades', 'edit_grades', 'delete_grades', 'edit_tables', 'manage_settings', 'view_stats', 'delete_stats'];
 
     function normalizeFlags(flags, changed) {
+        // Usuwanie historii wymaga jej podglądu (i odwrotnie: bez podglądu nie ma usuwania).
+        if (changed === 'delete_stats' && flags.delete_stats) flags.view_stats = true;
+        if (changed === 'view_stats' && !flags.view_stats) flags.delete_stats = false;
         if (CONFIG_SUB.includes(changed) && flags[changed]) flags.config_access = true;
         if (changed === 'config_access' && !flags.config_access) CONFIG_SUB.forEach((f) => { flags[f] = false; });
         return flags;
@@ -401,7 +439,7 @@
         return box;
     }
 
-    /* ---- Szkic uprawnień: nic nie zapisuje się bez kliknięcia „Zapisz” ---- */
+    /* Szkic uprawnień: nic nie zapisuje się bez kliknięcia „Zapisz” */
 
     const G = { draft: null, hist: [], future: [], undo: null, remote: false };
 
@@ -644,9 +682,7 @@
         try { await act('delete_grade.php', { grade_id: g.grade_id }); refresh(['grades']); } catch (e) { /* */ }
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Wygląd                                                            */
-    /* ---------------------------------------------------------------- */
+    // Wygląd
 
     function loadAllFonts() {
         if (S.fontsLoaded) return;
@@ -720,9 +756,7 @@
         }
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Ustawienia                                                        */
-    /* ---------------------------------------------------------------- */
+    // Ustawienia
 
     function viewSettings() {
         const st = S.data.settings;
@@ -783,18 +817,57 @@
             } }, _t('Zapisz')))
         );
 
-        wrap.append(h('div.set-list', nameCard, logoCard, langCard));
+        wrap.append(h('div.set-list', nameCard, logoCard, langCard, currencyCard(st)));
+        // Na wąskim ekranie menu jest poziome, więc informacja o autorze trafia tutaj.
+        wrap.append(h('a.cfg-credit.set-credit', { href: 'mailto:click4code.pl@gmail.com', title: _t('Kontakt') + ': click4code.pl@gmail.com' },
+            h('span.cc-by', _t('Stworzone przez')), h('span.c4c-logo', { role: 'img', 'aria-label': 'Click4Code' }), h('span.cc-mail', 'click4code.pl@gmail.com')));
         return wrap;
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Start                                                             */
-    /* ---------------------------------------------------------------- */
+    /** Waluta: automatycznie (z kraju języka restauracji) albo dowolna z listy ISO 4217. */
+    function currencyCard(st) {
+        const loc = I18N.locale;
+        let names = null;
+        try { names = new Intl.DisplayNames([loc, 'en'], { type: 'currency' }); } catch (e) { /* starsza przeglądarka */ }
+        const nameOf = (c) => { try { return (names && names.of(c)) || c; } catch (e) { return c; } };
+        const symbolOf = (c) => {
+            try {
+                const f = new Intl.NumberFormat(loc, { style: 'currency', currency: c, currencyDisplay: 'narrowSymbol' });
+                return (f.formatToParts(1).find((p) => p.type === 'currency') || {}).value || c;
+            } catch (e) { return c; }
+        };
+        const labelOf = (c) => {
+            const n = nameOf(c);
+            const sym = symbolOf(c);
+            return (n === c ? c : n + ' — ' + c) + (sym && sym !== c ? ' (' + sym + ')' : '');
+        };
+
+        const sel = h('select.select', { 'aria-label': _t('Waluta') });
+        sel.appendChild(h('option', { value: 'auto', selected: st.currency === 'auto' }, _t('Automatycznie: {0}', [labelOf(st.currency_auto)])));
+        Object.keys(st.currencies || {})
+            .map((c) => ({ c, label: labelOf(c), key: nameOf(c) }))
+            .sort((a, b) => a.key.localeCompare(b.key, loc))
+            .forEach((x) => sel.appendChild(h('option', { value: x.c, selected: st.currency === x.c }, x.label)));
+
+        return h('div.card.card-pad.set-card',
+            h('div.set-text', h('h3', _t('Waluta')), h('p.muted', _t('Ceny i kwoty w całym systemie. „Automatycznie” wybiera walutę kraju, z którego jest język restauracji. Zmiana waluty nie przelicza cen - zmienia tylko oznaczenie.'))),
+            h('div.set-ctrl', sel, h('button.btn.btn-primary', { type: 'button', onclick: async () => {
+                const v = sel.value;
+                if (v === st.currency) return;
+                const name = sel.options[sel.selectedIndex].textContent;
+                if (!(await confirm(_t('Zmienić walutę?'), _t('Kwoty zostaną pokazane w walucie: {0}. Ceny nie zostaną przeliczone. Otwarte strony odświeżą się same.', [name]), { ok: _t('Zmień walutę'), icon: 'coins' }))) return;
+                try { await act('update_setting.php', { key: 'currency', value: v }); refresh(['settings']); } catch (e) { /* */ }
+            } }, _t('Zapisz')))
+        );
+    }
+
+    // Start
 
     Live.on('menu', ({ first }) => { if (!first) refresh(['menu', 'categories']); });
     Live.on('staff', ({ first }) => { if (!first) refresh(['employees', 'grades']); });
     Live.on('settings', ({ first }) => { if (!first) refresh(['settings', 'appearance']); });
     Live.on('layout', ({ first }) => { if (!first && S.planner) S.planner.onRemoteLayout(); });
+    Live.on('orders', ({ first }) => { if (!first && S.section === 'stats' && window.Stats) Stats.onRemote(); });
 
     window.addEventListener('beforeunload', (e) => {
         if (S.section === 'grades' && gradesDirty()) { e.preventDefault(); e.returnValue = ''; }
@@ -811,5 +884,6 @@
         }
         go(location.hash.slice(1) || APP.sections[0]);
         Live.start();
+        if (APP.mustChangePassword) forcePasswordChange();
     });
 })();

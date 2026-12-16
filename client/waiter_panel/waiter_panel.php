@@ -21,6 +21,7 @@ render_head(restaurant_name() . ' · ' . t('Sala'), 'waiter', ['planner.css', 'w
                         <span class="lg lg-occupied"><?= e(t('Zamówione')) ?></span>
                         <span class="lg lg-ready"><?= e(t('Do wydania')) ?></span>
                         <span class="lg lg-topay"><?= e(t('Do zapłaty')) ?></span>
+                        <span class="lg lg-dirty"><?= e(t('Do posprzątania')) ?></span>
                         <span class="lg lg-reserved"><?= e(t('Rezerwacja')) ?></span>
                     </div>
                     <div class="floor-head-end">

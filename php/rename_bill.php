@@ -1,5 +1,4 @@
 <?php
-/** Nazwa rachunku, np. "Pan przy oknie" albo "Firma XYZ". */
 require_once __DIR__ . '/auth.php';
 
 require_ajax_post();

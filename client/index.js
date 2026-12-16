@@ -1,7 +1,6 @@
 (function () {
     'use strict';
 
-    // Zegar i data po lewej stronie
     const clock = document.getElementById('lb-clock');
     const date = document.getElementById('lb-date');
     const draw = () => {

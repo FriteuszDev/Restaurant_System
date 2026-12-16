@@ -1,6 +1,4 @@
-/* ==========================================================================
-   Panel kuchni
-   ========================================================================== */
+// Panel kuchni
 (function () {
     'use strict';
 
@@ -41,7 +39,6 @@
         }
     }
 
-    /* ---------------------------------------------------------------- */
 
     function groupOrders(items) {
         const map = new Map();
@@ -167,7 +164,6 @@
         S.seenReady = seen;
     }
 
-    /* ---------------------------------------------------------------- */
 
     async function claim(i) {
         S.busy.add(i.item_id);
@@ -203,7 +199,6 @@
         await load().catch(() => null);
     }
 
-    /* ---------------------------------------------------------------- */
 
     async function openHistory() {
         const list = h('div.kh-list', h('div.loading-row', icon('circle-notch', 'spin'), _t('Wczytuję…')));
@@ -277,7 +272,6 @@
         }
     }
 
-    /* ---------------------------------------------------------------- */
 
     function bind() {
         document.querySelectorAll('#k-filter button').forEach((b) => b.addEventListener('click', () => {
@@ -299,7 +293,6 @@
             if (S.sound) chime();
         });
         $('#btn-khistory').addEventListener('click', openHistory);
-        // liczniki czasu
         setInterval(() => render(), 20000);
     }
 

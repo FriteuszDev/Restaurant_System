@@ -22,7 +22,7 @@ if (!valid_label($name, 2, 100)) {
     json_fail('Nazwa dania: od 2 do 100 znaków.');
 }
 if ($price === null) {
-    json_fail('Cena: od 0 do 99 999,99 zł, najwyżej 2 miejsca po przecinku (np. 24,50).');
+    json_fail('Cena: od 0 do 9 999 999,99, najwyżej 2 miejsca po przecinku (np. 24,50).');
 }
 if ($categoryId > 0) {
     $c = db()->prepare('SELECT 1 FROM menu_categories WHERE category_id = :id');

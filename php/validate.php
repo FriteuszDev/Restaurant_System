@@ -40,11 +40,11 @@ function normalize_phone(string $s): ?string
     return substr($digits, 0, 3) . ' ' . substr($digits, 3, 3) . ' ' . substr($digits, 6, 3);
 }
 
-/** Cena: 0-99 999,99 zł, maksymalnie 2 miejsca po przecinku. Zwraca float albo null. */
+/** Cena: 0-9 999 999,99 (w walucie restauracji), maksymalnie 2 miejsca po przecinku. Zwraca float albo null. */
 function parse_price(string $s): ?float
 {
     $s = str_replace([' ', ','], ['', '.'], trim($s));
-    if (!preg_match('/^\d{1,5}(\.\d{1,2})?$/', $s)) {
+    if (!preg_match('/^\d{1,7}(\.\d{1,2})?$/', $s)) {
         return null;
     }
 

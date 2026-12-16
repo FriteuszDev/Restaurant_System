@@ -1,5 +1,4 @@
 <?php
-/** Wszystkie otwarte rachunki jednego stolika ze szczegółami. */
 require_once __DIR__ . '/auth.php';
 
 require_json_access('waiter_access');

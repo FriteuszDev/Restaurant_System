@@ -21,6 +21,8 @@ PHP 8 · MySQL / MariaDB · czysty JavaScript (bez frameworków) · XAMPP
   - [Wygląd i ustawienia](#wygląd-i-ustawienia)
   - [Tablet i ekran dotykowy](#tablet-i-ekran-dotykowy)
   - [Języki](#języki)
+  - [Waluta](#waluta)
+  - [Statystyki](#statystyki)
 - [Jak to działa](#jak-to-działa)
 - [Instalacja](#instalacja)
 - [Struktura projektu](#struktura-projektu)
@@ -33,9 +35,9 @@ PHP 8 · MySQL / MariaDB · czysty JavaScript (bez frameworków) · XAMPP
 |---|---|---|
 | **Sala** | kelner | stoliki (siatka albo plan sali), rachunki, zamówienia, wydawka, rezerwacje, historia płatności |
 | **Kuchnia** | kucharz | kolejka zamówień z czasem oczekiwania, „biorę” / „gotowe”, dania czekające na kelnera, historia |
-| **Konfiguracja** | kierownik | menu, kategorie, projektant sali, pracownicy, stanowiska i uprawnienia, motywy, nazwa i logo |
+| **Konfiguracja** | kierownik | menu, kategorie, projektant sali, pracownicy, stanowiska i uprawnienia, motywy, nazwa i logo, statystyki |
 
-Po zalogowaniu każdy trafia do panelu, do którego ma dostęp. Osoba z kilkoma uprawnieniami przełącza panele w górnym pasku.
+Po zalogowaniu każdy trafia do panelu, do którego ma dostęp. Kto ma dostęp do konfiguracji (np. pierwsze konto administratora), zaczyna od **Konfiguracji**, a nie od sali czy kuchni. Osoba z kilkoma uprawnieniami przełącza panele w górnym pasku.
 
 Logowanie jest proste: wybierasz siebie z listy pracowników i wpisujesz hasło. Ostatnio zalogowana osoba jest zaznaczona automatycznie.
 
@@ -57,14 +59,16 @@ Logowanie jest proste: wybierasz siebie z listy pracowników i wpisujesz hasło.
   | niebieski | **zamówione**: *W kuchni*, a gdy wszystko wydane, *Obsłużony* |
   | zielony, pulsuje | danie gotowe do wydania |
   | pomarańczowy | rachunek czeka na płatność |
+  | różowy w ukośne paski | **do posprzątania**: goście zapłacili i wyszli, stolika nie można zająć, dopóki ktoś go nie posprząta |
   | kolor akcentu, przerywana ramka | rezerwacja w ciągu 2 godzin (pulsuje 15 min przed) |
 
 - Na stoliku widać czas od zajęcia, sumę rachunków, liczbę rachunków i najbliższą rezerwację. Na planie sali stolik bez zamówienia pokazuje, ile już czeka (np. „czeka 7 min”), więc od razu widać, do kogo trzeba podejść.
 - Kliknięcie stolika otwiera **małe menu obok niego**:
   - wolny: *Zajmij stolik*, *Zarezerwuj*,
   - zajęty: *Dodaj zamówienie* / *Rachunki*, *Zwolnij stolik*,
+  - do posprzątania: *Posprzątane* (stolik wraca do wolnych), *Zarezerwuj*,
   - z rezerwacją: dane gościa, *Goście przyszli — usadź* lub *Przyszli wcześniej — usadź*.
-- Panel **Wydawka** po prawej: gotowe dania pogrupowane po stolikach (wydaje się je jednym kliknięciem), rachunki do zapłaty i podsumowanie sali (zajęte stoliki, stoliki czekające na zamówienie, otwarte rachunki, pozycje w kuchni).
+- Panel **Wydawka** po prawej: gotowe dania pogrupowane po stolikach (wydaje się je jednym kliknięciem), rachunki do zapłaty i podsumowanie sali (zajęte stoliki, stoliki czekające na zamówienie, stoliki do posprzątania, otwarte rachunki, pozycje w kuchni).
 
 ### Rachunki i zamówienia
 
@@ -75,7 +79,7 @@ Logowanie jest proste: wybierasz siebie z listy pracowników i wpisujesz hasło.
 - Uwagę zawsze wpisuje się samemu, bez podpowiedzi. Przycisk ✕ czyści całą uwagę.
 - Na rachunku widać status każdej pozycji: *Nowe*, *W kuchni* (z imieniem kucharza), *Gotowe*, *Wydane*.
 - *Podsumuj* zamyka rachunek do zapłaty, *Domów* otwiera go z powrotem, *Zapłacono* zamyka go na stałe, *Anuluj* usuwa bez płatności.
-- Po opłaceniu ostatniego rachunku stolik zwalnia się sam.
+- Po opłaceniu ostatniego rachunku stolik zmienia się w **Do posprzątania**. Dopóki ktoś nie kliknie *Posprzątane*, nie da się na nim usadzić gości, otworzyć rachunku ani przyjąć zamówienia (także z rezerwacji). Blokadę sprawdza serwer, więc obowiązuje na wszystkich urządzeniach.
 - Gdy danie jest gotowe, kelner dostaje powiadomienie z dźwiękiem: „Stolik 5 — gotowe: Pierogi ×2”.
 - **Historia rachunków** z filtrami: zakres dat, osoba, która przyjęła płatność, wyszukiwanie po daniu, stoliku lub nazwie rachunku. Na górze suma z wybranego okresu.
 
@@ -123,7 +127,7 @@ Kształt budynku, pomieszczenia i stoliki ustawia się w trzech krokach, bez zna
 - **Menu**: dania z ceną, opisem, kategorią i zdjęciem (PNG, JPG, WEBP, GIF do 5 MB), wyszukiwarka i filtr po kategorii. Usunięcie dania nie zmienia rachunków, na których już jest.
 - **Kategorie**: dodawanie, zmiana nazwy, usuwanie (dania trafiają wtedy do „Bez kategorii”).
 - **Pracownicy**: imię, nazwisko, stanowisko, hasło. Hasło można zmienić przy edycji, a własnego konta nie da się usunąć.
-- **Stanowiska**: 14 uprawnień pogrupowanych w karty (dostęp do paneli, menu, pracownicy, stanowiska, sala, ustawienia).
+- **Stanowiska**: 16 uprawnień pogrupowanych w karty (dostęp do paneli, menu, pracownicy, stanowiska, sala, ustawienia, statystyki).
   - Przełączniki działają jak szkic: zmiany zapisują się dopiero po kliknięciu *Zapisz zmiany*. Do tego czasu można je cofać i ponawiać.
   - Wyjście z zakładki z niezapisanymi zmianami wymaga decyzji: zapisz albo odrzuć.
   - Po zapisie jest przycisk *Cofnij ostatni zapis*.
@@ -167,7 +171,7 @@ System jest przetłumaczony na **21 języków**: polski oraz 20 najpopularniejsz
 - **Własny język** każdy pracownik wybiera, klikając swoje imię w górnym pasku (obok widać skrót języka, np. `EN`). Kierownik może go też ustawić w *Konfiguracja → Pracownicy*. Wybór jest zapisany przy koncie, więc działa na każdym urządzeniu.
 - Kelner z niewysłanym koszykiem nie straci zamówienia: strona przełączy język dopiero, gdy koszyk będzie pusty.
 - Tłumaczone jest wszystko, co pisze aplikacja: przyciski, okna, podpowiedzi, komunikaty błędów z serwera, opisy motywów. Dane wpisane przez Was (nazwy dań, kategorie, piętra, stanowiska, nazwa restauracji) zostają tak, jak je wpisano.
-- Godziny, daty i kwoty są formatowane zgodnie z językiem. Cyfry są zawsze arabskie (0–9), a waluta to `zł`.
+- Godziny, daty i kwoty są formatowane zgodnie z językiem. Cyfry są zawsze arabskie (0–9). Waluta jest opisana niżej.
 - Arabski i urdu wyświetlają się od prawej do lewej. Plan sali, numery telefonów i strzałki do przesuwania zostają w układzie od lewej.
 - Tłumaczenia przygotowano starannie, ale nie sprawdzał ich native speaker. W razie potrzeby można je poprawić w pliku języka.
 
@@ -185,6 +189,39 @@ Każdy plik ma nagłówek (`code`, `name`, `native`, `dir`, `locale`) i słownik
 
 Żeby **poprawić tłumaczenie**, wystarczy zmienić wartość w pliku `lang/<kod>.json` i odświeżyć stronę. Żeby **dodać nowy język**, skopiuj `pl.json` jako np. `it.json`, zmień nagłówek, przetłumacz wartości i dopisz język do `languages.json`.
 
+### Waluta
+
+Waluta ustawia się w *Konfiguracja → Ustawienia → Waluta* i obowiązuje w całym systemie: na kartach dań, w koszyku, na rachunkach, w historii, w statystykach i w eksporcie CSV.
+
+- **Automatycznie** (domyślnie): waluta kraju, z którego jest język restauracji. Polski → złoty (PLN), English → dolar amerykański (USD), Español, Deutsch, Français → euro (EUR), 日本語 → jen (JPY), Português → real (BRL), العربية → funt egipski (EGP) itd. Zmiana języka restauracji od razu zmienia walutę.
+- **Dowolna z listy**: wszystkie obowiązujące waluty świata (ISO 4217, ok. 160). Nazwy i symbole pokazują się w języku pracownika.
+- Waluta jest jedna dla całej restauracji. Pracownik z własnym językiem widzi te same kwoty w tej samej walucie, tylko zapisane po swojemu (np. `12,50 zł` albo `zł 12.50`).
+- Zmiana waluty **nie przelicza cen**: zmienia tylko oznaczenie. Po zmianie waluty trzeba samemu poprawić ceny w menu.
+- Liczba miejsc po przecinku zależy od waluty (jen i won bez groszy, dinar kuwejcki z trzema).
+- Ceny mogą mieć do 9 999 999,99, więc działają też waluty z dużymi nominałami (dong, rupia, won). Przedziały na wykresie wartości rachunków dopasowują się do średniego rachunku.
+- Zmianę może zapisać tylko stanowisko z uprawnieniem *Ustawienia i wygląd*. Otwarte strony przełączają się same.
+
+### Statystyki
+
+Zakładka *Konfiguracja → Statystyki*. Liczy wszystko z opłaconych rachunków i odświeża się na żywo, gdy kelnerzy przyjmują płatności.
+
+**Okres:** *Dziś*, *7 dni*, *30 dni*, *Ten miesiąc*, *Poprzedni miesiąc*, *Ten rok*, *Wszystko* albo dowolne daty od–do. Każda liczba jest porównana z poprzednim okresem tej samej długości (np. ostatnie 30 dni z 30 dniami wcześniej), a strzałka pokazuje wzrost lub spadek w procentach.
+
+| Zakładka | Co pokazuje |
+|---|---|
+| **Przegląd** | przychód, liczba płatności (opłaconych rachunków), średni i najwyższy rachunek, sprzedane pozycje, średni czas wizyty i średni czas kuchni; wykres przychodu dzień po dniu (przy okresie dłuższym niż 3 miesiące: miesiąc po miesiącu) z zaznaczonym najlepszym dniem; wykres kołowy sprzedaży wg kategorii; rozkład wartości rachunków; top 5 dań i top 5 kelnerów |
+| **Personel** | wyróżnienia (najwyższy przychód, najwięcej przyjętych płatności, najwięcej przygotowanych dań, najszybsza kuchnia); ranking kelnerów (przychód, rachunki, płatności, pozycje) z wykresem udziału; ranking kucharzy z liczbą dań i średnim czasem od zamówienia do wydania; tabele do sortowania |
+| **Menu** | ranking dań wg ilości albo przychodu, kategorie na dwóch wykresach kołowych (przychód i sztuki), pełna tabela sprzedanych dań z udziałem w przychodzie |
+| **Sala i godziny** | wykres godzin, o których przychodzą goście, przychód wg dni tygodnia, mapa ruchu (dzień tygodnia × godzina), ranking i tabela stolików |
+| **Historia** | lista opłaconych rachunków z wyszukiwarką (numer rachunku, stolik, piętro, kelner, kucharz, danie), szczegóły każdego rachunku (pozycje, uwagi, kucharz, godziny), usuwanie pojedynczego rachunku albo całego wybranego okresu |
+
+- Wykresy mają kolory aktualnego motywu i po najechaniu (albo dotknięciu) pokazują dokładne wartości. Tabele sortuje się kliknięciem w nagłówek kolumny.
+- **Eksport CSV** pobiera historię wybranego okresu (każda pozycja w osobnym wierszu) do Excela albo Arkuszy Google.
+- Kelner to osoba, która otworzyła rachunek; *przyjęte płatności* to rachunki, które dana osoba oznaczyła jako zapłacone. Kucharz to osoba, która wzięła danie albo oznaczyła je jako gotowe.
+- Dwa nowe uprawnienia stanowisk: **Podgląd statystyk** i **Usuwanie historii** (usuwanie wymaga podglądu). Po aktualizacji dostają je stanowiska, które mają *Ustawienia i wygląd*. Pozostali nie widzą zakładki, a serwer odrzuca ich zapytania.
+- Usunięcie rachunku z historii wymaga potwierdzenia i usuwa też jego wpisy w historii kuchni. Przy usuwaniu całego okresu serwer sprawdza, czy w międzyczasie nie doszły nowe rachunki. Usuwać można tylko opłacone rachunki, otwartych nie.
+- Historia nie znika, gdy usuniesz stolik, piętro, pracownika albo danie: przy płatności zapisywany jest numer stolika, piętro i nazwiska, a przy zamówieniu kategoria dania.
+
 ---
 
 ## Jak to działa
@@ -200,7 +237,7 @@ Każdy plik ma nagłówek (`code`, `name`, `native`, `dir`, `locale`) i słownik
 **Cykl życia stolika i zamówienia:**
 
 ```
-stolik:   wolny → czeka na zamówienie (zajęty ręcznie lub z rezerwacji) → zamówione → ostatni rachunek opłacony → wolny
+stolik:   wolny → czeka na zamówienie (zajęty ręcznie lub z rezerwacji) → zamówione → ostatni rachunek opłacony → do posprzątania → wolny
 pozycja:  nowe → w kuchni (kucharz wziął) → gotowe (powiadomienie) → wydane
 rachunek: otwarty ⇄ do zapłaty → opłacony (historia)   |   anulowany (usunięty)
 ```
@@ -217,7 +254,8 @@ rachunek: otwarty ⇄ do zapłaty → opłacony (historia)   |   anulowany (usun
 - Hierarchia stanowisk: nie można edytować ani usunąć osoby z wyższym stanowiskiem, nadać uprawnień, których samemu się nie ma, ani usunąć ostatniego administratora.
 - Każdy formularz jest sprawdzany dwa razy: w przeglądarce (od razu, z podpowiedzią przy polu) i na serwerze (ceny do 2 miejsc po przecinku, numery stolików, nazwy bez znaczników HTML, hasła 4–72 znaki).
 - Nagłówki bezpieczeństwa: Content-Security-Policy z nonce, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`. Błędy serwera są logowane, a użytkownik widzi tylko ogólny komunikat.
-- Operacje, których nie da się łatwo odwrócić, wymagają potwierdzenia: usuwanie (dań, kategorii, pracowników, stanowisk, pięter, rezerwacji, rachunków), zwolnienie stolika, „nie przyszli”, wyczyszczenie koszyka, oznaczenie całego zamówienia jako gotowe, zmiana motywu, nazwy restauracji i domyślnego widoku sali, zapis planu, który usuwa stoliki, oraz zmniejszenie obszaru rysowania. Zamknięcie okna z wpisanymi danymi pyta, czy je odrzucić.
+- Statystyki widzi tylko stanowisko z uprawnieniem *Podgląd statystyk*, a usuwać historię może tylko *Usuwanie historii*. Eksport CSV zabezpiecza komórki zaczynające się od `=`, `+`, `-`, `@` przed uruchomieniem jako formuła w Excelu.
+- Operacje, których nie da się łatwo odwrócić, wymagają potwierdzenia: usuwanie (dań, kategorii, pracowników, stanowisk, pięter, rezerwacji, rachunków, historii płatności), zwolnienie stolika, „nie przyszli”, wyczyszczenie koszyka, oznaczenie całego zamówienia jako gotowe, zmiana motywu, nazwy restauracji i domyślnego widoku sali, zapis planu, który usuwa stoliki, oraz zmniejszenie obszaru rysowania. Zamknięcie okna z wpisanymi danymi pyta, czy je odrzucić.
 
 **Skróty klawiszowe**
 
@@ -244,10 +282,10 @@ Na tablecie każdy skrót ma swój przycisk na ekranie.
 1. Skopiuj folder `Restaurant_System` do `htdocs`.
 2. Jeśli Twoja baza ma inną nazwę, użytkownika albo hasło, ustaw je w `php/db.php` (`DB_CONFIG`).
 3. Przygotuj bazę jednym z dwóch sposobów:
-   - **Instalator:** otwórz `http://localhost/Restaurant_System/install.php` i kliknij *Zbuduj / napraw bazę*. Instalator utworzy bazę albo naprawi istniejącą (tabele, kolumny, kodowanie, niespójne dane, brak administratora) i pokaże raport.
+   - **Instalator:** otwórz `http://localhost/Restaurant_System/install.php`, wybierz język restauracji (kafelki z flagami, waluta ustawi się sama według kraju języka) i kliknij *Zbuduj / napraw bazę*. Instalator utworzy bazę albo naprawi istniejącą (tabele, kolumny, kodowanie, niespójne dane, brak administratora), zapisze wybrany język jako domyślny z walutą „automatycznie” i pokaże raport. Po wybraniu języka cały instalator (ekran budowy, raport, komunikaty) mówi już w tym języku, a domyślna nazwa restauracji „Moja restauracja” ustawia się w wybranym języku (np. *My restaurant*, *Mein Restaurant*). Własnej, wcześniej zmienionej nazwy instalator nie rusza. Strona blokady pokazuje się w języku przeglądarki.
    - **Ręcznie:** utwórz w phpMyAdmin bazę `Restaurant_System` (`utf8mb4_general_ci`) i zaimportuj `installation/restaurant_system.sql`.
 4. Otwórz `http://localhost/Restaurant_System/client/index.php`.
-5. Pierwsze logowanie: **Admin Admin**, hasło **admin**. Zmień hasło w *Konfiguracja → Pracownicy*.
+5. Pierwsze logowanie: **Admin Admin**, hasło **admin**. System od razu przenosi do *Konfiguracja → Pracownicy* i otwiera okno zmiany hasła z podświetlonym polem nowego hasła. Okna nie da się zamknąć, a serwer blokuje wszystkie inne akcje, dopóki hasło nie zostanie zmienione (nie może zostać „admin” ani poprzednie hasło). To samo dotyczy konta utworzonego przez instalator.
 
 ### Blokada instalatora
 
@@ -256,7 +294,7 @@ Po udanej instalacji instalator **blokuje się sam**:
 - tworzy plik `install.lock`, który zatrzymuje instalator, nawet jeśli ktoś przywróci jego nazwę,
 - zmienia swoją nazwę na `install.php.lock`, więc serwer nie wykona go jako PHP (a `.htaccess` nie pozwala go pobrać).
 
-Poza tym instalator działa tylko z tego samego komputera, na którym stoi serwer (`localhost`), a formularz jest chroniony tokenem. Jeśli instalacja zakończy się błędem, blokada się nie włącza, żeby można było poprawić problem i spróbować jeszcze raz.
+Poza tym instalator działa tylko z tego samego komputera, na którym stoi serwer (`localhost`), a formularz jest chroniony jednorazowym tokenem: instalacja rusza tylko po kliknięciu przycisku, a odświeżenie strony z wynikiem, „Wstecz” albo stara karta przeglądarki wracają do wyboru języka. Kod języka jest sprawdzany z listą `lang/languages.json`. Jeśli instalacja zakończy się błędem, blokada się nie włącza, żeby można było poprawić problem i spróbować jeszcze raz.
 
 Żeby uruchomić instalator ponownie (np. po awarii bazy): na serwerze usuń `install.lock` i zmień nazwę `install.php.lock` z powrotem na `install.php`.
 
@@ -274,11 +312,11 @@ Restaurant_System/
 │   ├── chef_panel/                panel kuchni
 │   ├── config_panel/              panel konfiguracji
 │   ├── assets/
-│   │   ├── css/                   base, themes (20 motywów), waiter, chef, config, planner, login
-│   │   └── js/                    i18n, core, floorplan, planner-ui, waiter, reservations, chef, config
-│   └── images/
+│   │   ├── css/                   base, themes (20 motywów), waiter, chef, config, planner, login, stats, install (instalator)
+│   │   └── js/                    i18n, core, floorplan, planner-ui, waiter, reservations, chef, config, stats (wykresy SVG)
+│   └── images/                    logo, click4code.png, flags/ (flagi języków w instalatorze, flag-icons MIT)
 ├── lang/                          tłumaczenia: languages.json + 21 plików <kod>.json
-├── php/                           endpointy JSON, sesja, uprawnienia, tłumaczenia (i18n.php), migracja bazy
+├── php/                           endpointy JSON, sesja, uprawnienia, tłumaczenia (i18n.php), waluta (currency.php), statystyki (get_stats, eksport CSV), migracja bazy
 ├── uploads/                       logo i zdjęcia dań
 ├── installation/                  restaurant_system.sql
 ├── install.php                    instalator (po użyciu sam zmienia nazwę na install.php.lock)
@@ -292,7 +330,8 @@ Restaurant_System/
 Restaurant System is a browser-based restaurant app with three panels: **Floor** (waiters), **Kitchen** (chefs) and **Configuration** (managers). The interface is available in 21 languages (Polish plus the 20 most widely spoken languages).
 
 **Floor**
-- Tables shown as a grid or as a drawn floor plan, colour-coded by status: free, **waiting for an order** (seated, nothing sent to the kitchen yet; pulses after 10 min), ordered (in kitchen / served), dish ready, waiting for payment, reserved.
+- Tables shown as a grid or as a drawn floor plan, colour-coded by status: free, **waiting for an order** (seated, nothing sent to the kitchen yet; pulses after 10 min), ordered (in kitchen / served), dish ready, waiting for payment, **needs cleaning**, reserved.
+- After the last bill is paid the table is marked **needs cleaning**. Nobody can be seated there (and no bill or order can be opened, even from a reservation) until someone taps *Cleaned*. The server enforces this.
 - Clicking a table opens a small menu next to it: seat guests, free the table, reserve, add an order.
 - Several bills per table, each with its own name. Items (or part of an item) can be moved between bills.
 - Menu with categories, search and photos; notes for the kitchen per item (always typed by hand, no suggestions).
@@ -301,6 +340,10 @@ Restaurant System is a browser-based restaurant app with three panels: **Floor**
 
 **Tablets**
 - Fully usable by touch: larger touch targets on coarse pointers, hover-only actions always visible, clear buttons in search fields, on-screen arrows / rotate / duplicate / delete buttons in the floor plan designer, two-finger pan and pinch zoom.
+
+**Currency**
+- Configuration → Settings → Currency. *Automatic* (default) uses the currency of the country of the restaurant language (Polish → PLN, English → USD, Spanish/German/French → EUR, Japanese → JPY…); any current ISO 4217 currency can also be picked from the list. One currency for the whole restaurant.
+- Changing the currency only changes the label, prices are not converted. Decimal places follow the currency; prices up to 9 999 999.99.
 
 **Languages**
 - Polish, English, Chinese, Hindi, Spanish, Arabic, French, Bengali, Portuguese, Russian, Urdu, Indonesian, German, Japanese, Swahili, Marathi, Telugu, Turkish, Tamil, Vietnamese and Korean.
@@ -323,8 +366,15 @@ Restaurant System is a browser-based restaurant app with three panels: **Floor**
 **Configuration**
 - 3-step floor plan designer: building shape drawn on a 50 cm grid or picked from presets, rooms and fixtures, tables. Supports drag & drop, resize, rotation, undo and multiple floors.
 - Menu and categories.
-- Employees and positions with 14 permissions. Permission changes are drafted and saved explicitly, with undo and a warning when you change your own access.
+- Employees and positions with 16 permissions. Permission changes are drafted and saved explicitly, with undo and a warning when you change your own access.
 - 20 themes, restaurant name and logo.
+
+**Statistics** (Configuration → Statistics, requires the *View statistics* permission)
+- Period presets (today, 7/30 days, this/last month, this year, all) or a custom date range, each compared with the previous period of the same length.
+- Overview: revenue, paid bills, average/highest bill, items sold, average visit and kitchen time, revenue line chart, sales by category (donut), bill value distribution, top dishes and waiters.
+- Staff: waiter and cook rankings, shares and sortable tables. Menu: dish ranking and category charts. Room and hours: arrivals by hour, weekdays, a weekday × hour heat map and tables.
+- History: searchable list of paid bills with details; single bills or a whole period can be deleted (*Delete history* permission). CSV export for Excel / Google Sheets.
+- Charts are drawn with plain SVG (no external libraries, CSP-friendly) and follow the active theme. Table numbers, floor and staff names are stored with each paid bill, so history survives deleting a table, floor, employee or dish.
 
 **How it works**
 - Every change bumps a counter in `sync_state`; browsers poll `php/sync.php` every ~1.5 s and fetch only what changed. No WebSockets needed, so it runs on plain XAMPP.
@@ -335,10 +385,16 @@ Restaurant System is a browser-based restaurant app with three panels: **Floor**
 
 **Installation**
 1. Copy the folder to `htdocs`.
-2. Either run `install.php` (it locks itself afterwards: creates `install.lock` and renames itself to `install.php.lock`; it only runs from localhost) or import `installation/restaurant_system.sql` into a database named `Restaurant_System`.
-3. Open `http://localhost/Restaurant_System/client/index.php` and log in as **Admin Admin** / **admin**.
+2. Either run `install.php` (pick the restaurant language from the flag tiles; from then on the installer speaks that language, the currency follows automatically and the default restaurant name “My restaurant” is set in that language; it locks itself afterwards: creates `install.lock` and renames itself to `install.php.lock`; it only runs from localhost) or import `installation/restaurant_system.sql` into a database named `Restaurant_System`.
+3. Open `http://localhost/Restaurant_System/client/index.php` and log in as **Admin Admin** / **admin**. On first login the system opens Configuration → Staff with a password dialog that cannot be closed; everything else is blocked server-side until a new password is set.
 
 ---
+
+## Autor / Credits
+
+Stworzone przez **Click4Code**, kontakt: [click4code.pl@gmail.com](mailto:click4code.pl@gmail.com). Informacja z logo jest dyskretnie na dole menu w *Konfiguracji* (na telefonie na końcu *Ustawień*) i na dole instalatora, więc nie przeszkadza w pracy.
+
+Created by **Click4Code**, contact: [click4code.pl@gmail.com](mailto:click4code.pl@gmail.com).
 
 ## Licencja / License
 

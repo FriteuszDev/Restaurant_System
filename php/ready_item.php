@@ -1,5 +1,4 @@
 <?php
-/** Danie gotowe - kelner dostaje powiadomienie. */
 require_once __DIR__ . '/auth.php';
 
 require_ajax_post();
@@ -26,6 +25,14 @@ $stmt->execute([':e' => $employee['employee_id'], ':id' => $itemId]);
 if ($stmt->rowCount() === 0) {
     json_fail('To danie zostało już oznaczone.', 409);
 }
+
+// Kto przygotował danie - zapamiętane do statystyk (przetrwa usunięcie konta).
+db()->prepare(
+    "UPDATE order_items oi
+     LEFT JOIN employees e ON e.employee_id = oi.claimed_by
+     SET oi.chef_name = COALESCE(CONCAT(e.employee_name, ' ', e.employee_surname), :me)
+     WHERE oi.item_id = :id"
+)->execute([':me' => employee_full_name($employee), ':id' => $itemId]);
 
 log_kitchen($itemId, 'ready', $employee);
 bump_sync('orders');

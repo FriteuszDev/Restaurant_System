@@ -1,6 +1,4 @@
-/* ==========================================================================
-   Panel kelnera
-   ========================================================================== */
+/* Panel kelnera */
 
 .waiter {
     position: relative;
@@ -25,7 +23,7 @@
     transition: opacity var(--t-med) var(--ease), transform var(--t-slow) var(--ease-out), visibility 0s;
 }
 
-/* ---------- Ekran sali ---------- */
+/* Ekran sali */
 .screen-floor {
     grid-template-columns: 1fr 330px;
 }
@@ -53,6 +51,7 @@
 .lg-occupied::before { background: color-mix(in oklab, var(--info) 20%, var(--surface-2)); border-color: var(--info); }
 .lg-ready::before { background: color-mix(in oklab, var(--ok) 22%, var(--surface-2)); border-color: var(--ok); }
 .lg-topay::before { background: color-mix(in oklab, var(--warn) 24%, var(--surface-2)); border-color: var(--warn); }
+.lg-dirty::before { background: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--dirty) 30%, var(--surface-2)) 0 3px, var(--surface-2) 3px 6px); border-color: var(--dirty); }
 
 .floor-body {
     position: relative;
@@ -117,6 +116,15 @@
     animation: card-ready 1.8s var(--ease) infinite;
 }
 .table-card.st-topay { --c: var(--warn); --c-bg: color-mix(in oklab, var(--warn) 10%, var(--surface)); }
+/* Do posprzątania */
+.table-card.st-dirty {
+    --c: var(--dirty);
+    --c-bg: color-mix(in oklab, var(--dirty) 6%, var(--surface));
+    background-image: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--dirty) 9%, transparent) 0 8px, transparent 8px 16px);
+    border-color: color-mix(in oklab, var(--dirty) 40%, var(--line));
+}
+.table-card.st-dirty .tc-status { color: var(--dirty); }
+.table-card.st-dirty .tc-status .dot { display: none; }
 .table-card.is-current { box-shadow: 0 0 0 2px var(--accent), var(--shadow-2); }
 .table-card.is-changed { animation: card-changed .6s var(--ease-out); }
 @keyframes card-ready {
@@ -145,7 +153,7 @@
 .tc-foot { margin-top: auto; display: flex; align-items: center; gap: 12px; font-size: .8rem; color: var(--text-3); flex-wrap: wrap; }
 .tc-total { margin-left: auto; color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
 
-/* ---------- Wydawka ---------- */
+/* Wydawka */
 .pass {
     border-left: var(--border-w) solid var(--line);
     background: var(--surface);
@@ -205,7 +213,7 @@
 .stat { display: flex; justify-content: space-between; font-size: .85rem; color: var(--text-2); }
 .stat b { color: var(--text); }
 
-/* ---------- Ekran stolika ---------- */
+/* Ekran stolika */
 .screen-table { grid-template-rows: auto 1fr; }
 .table-head {
     display: flex; align-items: center; gap: 16px;
@@ -488,7 +496,7 @@
 .hist-row[open] .hr-chev { transform: rotate(180deg); }
 .hr-items { padding: 4px 14px 12px 54px; display: flex; flex-direction: column; gap: 4px; }
 
-/* ---------- Mniejsze ekrany ---------- */
+/* Mniejsze ekrany */
 @media (max-width: 1180px) {
     .screen-floor { grid-template-columns: 1fr; }
     .pass {
@@ -551,9 +559,7 @@
     .cart-fab { display: flex; }
 }
 
-/* ==========================================================================
-   Rezerwacje + menu przy stoliku
-   ========================================================================== */
+/* Rezerwacje + menu przy stoliku */
 
 /* Kolor rezerwacji na stolikach */
 .lg-reserved::before { background: color-mix(in oklab, var(--accent) 16%, var(--surface-2)); border-color: var(--accent); border-style: dashed; }
@@ -623,6 +629,14 @@
 .tp-acts .btn { justify-content: flex-start; min-height: 44px; }
 .tp-hint { font-size: .78rem; color: var(--text-3); margin: -2px 2px 2px; }
 .tp-hint.is-warn { color: var(--warn); }
+.tp-dirty {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 12px; border-radius: var(--r-s);
+    background: var(--dirty-soft); color: var(--text);
+    font-size: .84rem; line-height: 1.4;
+}
+.tp-dirty > i { color: var(--dirty); margin-top: 3px; }
+.tp-dirty b { display: block; }
 .tp-foot {
     width: 100%;
     display: flex; align-items: center; gap: 10px;

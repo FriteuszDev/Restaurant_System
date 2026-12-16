@@ -40,11 +40,12 @@ CREATE TABLE `employees` (
   `employee_password` varchar(255) DEFAULT NULL,
   `grade_id` int(11) DEFAULT NULL,
   `language` varchar(10) DEFAULT NULL,
+  `must_change_password` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`employee_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `employees` VALUES
-(1,'Admin','Admin','$2y$10$D5inYMyiP6ES.80fo5gn2e4OSnbCIguM8mP1mj1AWX2u99i4nDHdy',1,NULL);
+(1,'Admin','Admin','$2y$10$D5inYMyiP6ES.80fo5gn2e4OSnbCIguM8mP1mj1AWX2u99i4nDHdy',1,NULL,1);
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `floors` (
@@ -75,11 +76,13 @@ CREATE TABLE `grades` (
   `add_grades` tinyint(1) DEFAULT 0,
   `edit_tables` tinyint(1) DEFAULT 0,
   `manage_settings` tinyint(1) DEFAULT 0,
+  `view_stats` tinyint(1) DEFAULT 0,
+  `delete_stats` tinyint(1) DEFAULT 0,
   PRIMARY KEY (`grade_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `grades` VALUES
-(1,'Szef',1,1,1,1,1,1,1,1,1,1,1,1,1,1);
+(1,'Szef',1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1);
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `kitchen_history` (
@@ -116,7 +119,7 @@ CREATE TABLE `menu` (
   `dish_id` int(11) NOT NULL AUTO_INCREMENT,
   `dish_name` varchar(100) NOT NULL,
   `dish_desc` text DEFAULT NULL,
-  `dish_price` decimal(10,2) NOT NULL,
+  `dish_price` decimal(14,2) NOT NULL,
   `category_id` int(11) DEFAULT NULL,
   `image_path` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`dish_id`),
@@ -140,12 +143,14 @@ CREATE TABLE `order_items` (
   `order_id` int(11) NOT NULL,
   `dish_id` int(11) DEFAULT NULL,
   `dish_name` varchar(100) NOT NULL,
-  `dish_price` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `dish_price` decimal(14,2) NOT NULL DEFAULT 0.00,
   `quantity` int(11) NOT NULL DEFAULT 1,
   `note` varchar(255) DEFAULT NULL,
   `item_status` varchar(20) NOT NULL DEFAULT 'new',
   `claimed_by` int(11) DEFAULT NULL,
   `ready_at` datetime DEFAULT NULL,
+  `category_name` varchar(50) DEFAULT NULL,
+  `chef_name` varchar(101) DEFAULT NULL,
   PRIMARY KEY (`item_id`),
   KEY `order_id` (`order_id`),
   KEY `dish_id` (`dish_id`),
@@ -208,6 +213,7 @@ CREATE TABLE `restaurant_tables` (
   `rotation` smallint(6) NOT NULL DEFAULT 0,
   `occupied_since` datetime DEFAULT NULL,
   `occupied_reservation` int(11) DEFAULT NULL,
+  `dirty_since` datetime DEFAULT NULL,
   PRIMARY KEY (`table_id`),
   KEY `floor_id` (`floor_id`),
   CONSTRAINT `restaurant_tables_ibfk_1` FOREIGN KEY (`floor_id`) REFERENCES `floors` (`floor_id`) ON DELETE CASCADE
@@ -223,10 +229,11 @@ CREATE TABLE `settings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 INSERT INTO `settings` VALUES
+('currency','auto',NULL),
 ('floor_view','grid',NULL),
 ('language','pl',NULL),
-('restaurant_name','Restauracja',NULL),
-('schema_version','6',NULL),
+('restaurant_name','Moja restauracja',NULL),
+('schema_version','9',NULL),
 ('theme','atelier',NULL);
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8mb4 */;
@@ -241,19 +248,24 @@ CREATE TABLE `sync_state` (
 /*!40101 SET character_set_client = utf8mb4 */;
 CREATE TABLE `table_sessions` (
   `session_id` int(11) NOT NULL AUTO_INCREMENT,
-  `table_id` int(11) NOT NULL,
+  `table_id` int(11) DEFAULT NULL,
   `waiter_id` int(11) DEFAULT NULL,
   `paid_by` int(11) DEFAULT NULL,
   `status` varchar(20) NOT NULL DEFAULT 'open',
-  `total` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `total` decimal(14,2) NOT NULL DEFAULT 0.00,
   `opened_at` datetime NOT NULL DEFAULT current_timestamp(),
   `paid_at` datetime DEFAULT NULL,
   `bill_label` varchar(40) DEFAULT NULL,
+  `table_label` varchar(10) DEFAULT NULL,
+  `floor_label` varchar(50) DEFAULT NULL,
+  `waiter_label` varchar(101) DEFAULT NULL,
+  `paid_by_label` varchar(101) DEFAULT NULL,
   PRIMARY KEY (`session_id`),
   KEY `table_id` (`table_id`),
   KEY `waiter_id` (`waiter_id`),
   KEY `paid_by` (`paid_by`),
-  CONSTRAINT `table_sessions_ibfk_1` FOREIGN KEY (`table_id`) REFERENCES `restaurant_tables` (`table_id`) ON DELETE CASCADE,
+  KEY `status_paid` (`status`,`paid_at`),
+  CONSTRAINT `table_sessions_ibfk_1` FOREIGN KEY (`table_id`) REFERENCES `restaurant_tables` (`table_id`) ON DELETE SET NULL,
   CONSTRAINT `table_sessions_ibfk_2` FOREIGN KEY (`waiter_id`) REFERENCES `employees` (`employee_id`) ON DELETE SET NULL,
   CONSTRAINT `table_sessions_ibfk_3` FOREIGN KEY (`paid_by`) REFERENCES `employees` (`employee_id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

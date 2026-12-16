@@ -1,5 +1,4 @@
 <?php
-/** Usunięcie rezerwacji albo oznaczenie „nie przyszli”. */
 require_once __DIR__ . '/auth.php';
 
 require_ajax_post();

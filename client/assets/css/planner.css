@@ -1,6 +1,4 @@
-/* ==========================================================================
-   Plan sali: widok + edytor
-   ========================================================================== */
+/* Plan sali: widok + edytor */
 
 .pl-viewport {
     position: relative;
@@ -54,7 +52,7 @@
     stroke-linejoin: miter;
 }
 
-/* ---------- Elementy stałe ---------- */
+/* Elementy stałe */
 .pl-item {
     position: absolute;
     display: grid;
@@ -141,7 +139,7 @@
 
 .pl-item[data-style="label"] .pl-item-in { color: var(--text-2); font-size: 15px; font-family: var(--font-head); text-transform: var(--head-case); }
 
-/* ---------- Stoliki ---------- */
+/* Stoliki */
 .pl-table {
     position: absolute;
     --t-bg: var(--plan-table, var(--surface-2));
@@ -217,6 +215,8 @@
 .pl-table.st-occupied { --t-bg: color-mix(in oklab, var(--info) 20%, var(--plan-table, var(--surface-2))); --t-line: var(--info); --t-chair: color-mix(in oklab, var(--info) 45%, var(--plan-table, var(--surface-2))); }
 .pl-table.st-ready { --t-bg: color-mix(in oklab, var(--ok) 24%, var(--plan-table, var(--surface-2))); --t-line: var(--ok); --t-chair: color-mix(in oklab, var(--ok) 48%, var(--plan-table, var(--surface-2))); }
 .pl-table.st-ready .pl-top { animation: pl-ready 1.8s var(--ease) infinite; }
+.pl-table.st-dirty { --t-bg: color-mix(in oklab, var(--dirty) 18%, var(--plan-table, var(--surface-2))); --t-line: var(--dirty); --t-chair: color-mix(in oklab, var(--dirty) 40%, var(--plan-table, var(--surface-2))); }
+.pl-table.st-dirty .pl-top { background-image: repeating-linear-gradient(-45deg, color-mix(in oklab, var(--dirty) 22%, transparent) 0 5px, transparent 5px 10px); }
 .pl-table.st-topay { --t-bg: color-mix(in oklab, var(--warn) 26%, var(--plan-table, var(--surface-2))); --t-line: var(--warn); --t-chair: color-mix(in oklab, var(--warn) 48%, var(--plan-table, var(--surface-2))); }
 .pl-table.is-current .pl-top { box-shadow: 0 0 0 3px var(--accent), 0 8px 20px -8px rgba(var(--shadow-c), .5); }
 .pl-table.is-changed .pl-top { animation: pl-changed .7s var(--ease-out); }
@@ -252,9 +252,7 @@
 .pl-zoom-val:hover { background: var(--hover); color: var(--text); }
 .pl-zoom-sep { width: 1px; height: 18px; background: var(--line); margin: 0 3px; }
 
-/* ==========================================================================
-   Edytor
-   ========================================================================== */
+/* Edytor */
 .pl-viewport.is-editor { cursor: default; background: var(--sunken); }
 .pl-viewport.is-editor[data-tool="paint"], .pl-viewport.is-editor[data-tool="erase"] { cursor: crosshair; }
 .pl-viewport.is-editor[data-tool="hand"] { cursor: grab; }
@@ -308,7 +306,7 @@
     white-space: nowrap;
 }
 
-/* ---------- Szkielet ekranu edytora ---------- */
+/* Szkielet ekranu edytora */
 .planner {
     display: grid;
     grid-template-rows: auto auto 1fr;

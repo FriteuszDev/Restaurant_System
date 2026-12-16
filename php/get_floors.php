@@ -1,5 +1,4 @@
 <?php
-/** Piętra z planem sali i stolikami. */
 require_once __DIR__ . '/auth.php';
 
 require_login();

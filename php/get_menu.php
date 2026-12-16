@@ -1,5 +1,4 @@
 <?php
-/** Menu i kategorie. */
 require_once __DIR__ . '/auth.php';
 
 require_login();

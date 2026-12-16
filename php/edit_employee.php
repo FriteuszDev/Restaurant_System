@@ -54,7 +54,7 @@ if ($isMe && (int) $grade['config_access'] !== 1) {
 $sql = 'UPDATE employees SET employee_name = :n, employee_surname = :s, grade_id = :g, language = :l';
 $params = [':n' => $name, ':s' => $surname, ':g' => $gradeId, ':l' => $language === '' ? null : $language, ':id' => $id];
 if ($password !== '') {
-    $sql .= ', employee_password = :p';
+    $sql .= ', employee_password = :p' . ($isMe ? ', must_change_password = 0' : '');
     $params[':p'] = password_hash($password, PASSWORD_DEFAULT);
 }
 db()->prepare($sql . ' WHERE employee_id = :id')->execute($params);

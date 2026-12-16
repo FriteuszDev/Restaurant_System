@@ -1,9 +1,4 @@
-/* ==========================================================================
-   floorplan.js - plan sali
-   - FloorPlan.View   : wyświetlanie (kelner, podgląd), przesuwanie i zoom
-   - FloorPlan.Editor : projektowanie budynku, pomieszczeń i stolików
-   1 kratka = 50 cm.
-   ========================================================================== */
+// Plan sali: FloorPlan.View (podgląd kelnera) i FloorPlan.Editor (projektant). 1 kratka = 50 cm.
 (function () {
     'use strict';
 
@@ -15,9 +10,7 @@
     const MIN_Z = 0.2;
     const MAX_Z = 3;
 
-    /* ---------------------------------------------------------------- */
-    /*  Katalog elementów                                                 */
-    /* ---------------------------------------------------------------- */
+    // Katalog elementów
 
     const ITEM_TYPES = {
         kitchen:  { label: _t('Kuchnia'),   icon: 'fire-burner',     w: 8, h: 6,   style: 'zone',    tone: 'accent', hint: _t('Strefa kuchni') },
@@ -80,9 +73,7 @@
         return layout.cells.some((r) => r.indexOf('1') !== -1);
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Geometria podłogi i ścian                                         */
-    /* ---------------------------------------------------------------- */
+    // Geometria podłogi i ścian
 
     function floorRects(layout) {
         const rects = [];
@@ -104,7 +95,6 @@
         const { cols, rows, cells } = layout;
         const at = (r, c) => r >= 0 && r < rows && c >= 0 && c < cols && cells[r][c] === '1';
         let d = '';
-        // poziome krawędzie
         for (let r = 0; r <= rows; r++) {
             let start = -1;
             for (let c = 0; c <= cols; c++) {
@@ -116,7 +106,6 @@
                 }
             }
         }
-        // pionowe krawędzie
         for (let c = 0; c <= cols; c++) {
             let start = -1;
             for (let r = 0; r <= rows; r++) {
@@ -138,9 +127,7 @@
         return el;
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Krzesła dookoła stolika                                           */
-    /* ---------------------------------------------------------------- */
+    // Krzesła dookoła stolika
 
     const normRot = (r) => (((Math.round(+r || 0)) % 360) + 360) % 360;
 
@@ -179,10 +166,10 @@
         }
 
         const sides = [
-            { place: (f) => ({ x: W * f, y: -gap - ch / 2, rot: 0 }) },          // góra
-            { place: (f) => ({ x: W * f, y: H + gap + ch / 2, rot: 180 }) },      // dół
-            { place: (f) => ({ x: -gap - ch / 2, y: H * f, rot: 270 }) },         // lewo
-            { place: (f) => ({ x: W + gap + ch / 2, y: H * f, rot: 90 }) },       // prawo
+            { place: (f) => ({ x: W * f, y: -gap - ch / 2, rot: 0 }) },
+            { place: (f) => ({ x: W * f, y: H + gap + ch / 2, rot: 180 }) },
+            { place: (f) => ({ x: -gap - ch / 2, y: H * f, rot: 270 }) },
+            { place: (f) => ({ x: W + gap + ch / 2, y: H * f, rot: 90 }) },
         ];
         const counts = [0, 0, 0, 0];
         if (n <= 2 && W >= H) { counts[0] = n >= 1 ? 1 : 0; counts[1] = n >= 2 ? 1 : 0; }
@@ -205,9 +192,7 @@
         return out;
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Budowanie elementów                                               */
-    /* ---------------------------------------------------------------- */
+    // Budowanie elementów
 
     function buildItemEl(it) {
         const def = ITEM_TYPES[it.type];
@@ -254,9 +239,7 @@
         el.style.height = o.h * CELL + 'px';
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Viewport: przesuwanie i zoom (wspólne)                            */
-    /* ---------------------------------------------------------------- */
+    // Viewport: przesuwanie i zoom (wspólne)
 
     class Viewport {
         constructor(host, { editor = false } = {}) {
@@ -519,9 +502,7 @@
         });
     }
 
-    /* ================================================================ */
-    /*  WIDOK (kelner)                                                    */
-    /* ================================================================ */
+    // Podgląd kelnera
 
     class View {
         /**
@@ -608,9 +589,7 @@
         }
     }
 
-    /* ================================================================ */
-    /*  EDYTOR                                                            */
-    /* ================================================================ */
+    // Edytor
 
     class Editor {
         /**
@@ -641,7 +620,6 @@
             window.addEventListener('keyup', this._keyup = (e) => { if (e.code === 'Space') { this.spaceDown = false; this.vp.el.classList.remove('is-hand'); } });
         }
 
-        /* ---------- dane ---------- */
 
         load(floor) {
             this.floor = floor;
@@ -725,7 +703,7 @@
             if (this.opts.onChange) this.opts.onChange(this);
         }
 
-        /* ---------- tryby ---------- */
+        /* tryby */
 
         setStep(step) {
             this.step = step;
@@ -740,7 +718,7 @@
             this.vp.el.dataset.tool = tool;
         }
 
-        /* ---------- rysowanie ---------- */
+        /* rysowanie */
 
         setGhosts(on) {
             this.showGhosts = !!on;
@@ -805,7 +783,7 @@
             this.vp.fit(animate);
         }
 
-        /* ---------- zaznaczenie ---------- */
+        /* zaznaczenie */
 
         getSel() {
             if (!this.sel) return null;
@@ -898,7 +876,7 @@
             return [...others, ...this.tables.map((t) => t.table_number)];
         }
 
-        /* ---------- dodawanie ---------- */
+        /* dodawanie */
 
         isFloor(x, y) {
             const r = Math.floor(y), c = Math.floor(x);
@@ -977,7 +955,7 @@
             });
         }
 
-        /* ---------- obrys budynku ---------- */
+        /* obrys budynku */
 
         paintRect(x1, y1, x2, y2, value) {
             const a = Math.max(0, Math.min(x1, x2)), b = Math.min(this.layout.cols - 1, Math.max(x1, x2));
@@ -1037,7 +1015,7 @@
             this.commit(before);
         }
 
-        /* ---------- wskaźnik ---------- */
+        /* wskaźnik */
 
         onDown(e) {
             if (e.target.closest('.pl-zoom')) return;

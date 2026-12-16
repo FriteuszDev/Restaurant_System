@@ -1,5 +1,4 @@
 <?php
-/** Aktywne rachunki i statusy pozycji - do kolorowania stolików. */
 require_once __DIR__ . '/auth.php';
 
 require_json_access('waiter_access');
@@ -60,6 +59,11 @@ foreach (db()->query('SELECT table_id, occupied_since, occupied_reservation FROM
     ];
 }
 
+$dirty = [];
+foreach (db()->query('SELECT table_id, dirty_since FROM restaurant_tables WHERE dirty_since IS NOT NULL') as $r) {
+    $dirty[] = ['table_id' => (int) $r['table_id'], 'since' => $r['dirty_since']];
+}
+
 // Rezerwacje: trwające i dzisiejsze nadchodzące (do kolorowania stolików).
 $reservations = [];
 foreach (db()->query(
@@ -85,6 +89,7 @@ foreach (db()->query(
 json_out([
     'success' => true,
     'occupied' => $occupied,
+    'dirty' => $dirty,
     'reservations' => $reservations,
     'lead_minutes' => RESERVATION_LEAD_MIN,
     'sessions' => $sessions,

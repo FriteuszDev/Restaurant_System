@@ -1,6 +1,4 @@
-/* ==========================================================================
-   planner-ui.js - ekran projektowania sali w panelu konfiguracji
-   ========================================================================== */
+// planner-ui.js - ekran projektowania sali w panelu konfiguracji
 (function () {
     'use strict';
 
@@ -61,7 +59,6 @@
         body.append(left, canvas, right);
         root.append(top, steps, body);
 
-        /* ---------- dane ---------- */
 
         async function loadFloors(selectId) {
             const res = await api.get('get_floors.php');
@@ -107,7 +104,7 @@
             S.editor.showGhosts = readGhostPref();
         }
 
-        /* ---------- górny pasek ---------- */
+        /* górny pasek */
 
         function renderTop() {
             top.textContent = '';
@@ -265,7 +262,7 @@
             return true;
         }
 
-        /* ---------- kroki ---------- */
+        /* kroki */
 
         function renderSteps() {
             steps.textContent = '';
@@ -311,7 +308,7 @@
             renderRight();
         }
 
-        /* ---------- lewy panel ---------- */
+        /* lewy panel */
 
         function renderLeft() {
             left.textContent = '';
@@ -480,7 +477,7 @@
             });
         }
 
-        /* ---------- prawy panel ---------- */
+        /* prawy panel */
 
         function renderRight() {
             right.textContent = '';
@@ -658,7 +655,7 @@
             );
         }
 
-        /* ---------- zapis ---------- */
+        /* zapis */
 
         async function save(force = false) {
             const ed = S.editor;
@@ -683,7 +680,6 @@
                     layout: JSON.stringify(p.layout), tables: JSON.stringify(p.tables), force: force ? '1' : '0',
                 });
                 ed.markSaved(res.id_map, res.layout_rev);
-                // zaktualizuj lokalne dane piętra
                 const f = current();
                 if (f) {
                     f.floor_name = ed.floor.floor_name;
@@ -743,7 +739,6 @@
             if (S.editor) { S.editor.destroy(); S.editor = null; }
         }
 
-        /* ---------- live ---------- */
 
         async function onRemoteLayout() {
             const prev = current();
@@ -766,7 +761,6 @@
         };
         window.addEventListener('beforeunload', beforeUnload);
 
-        /* ---------- start ---------- */
 
         (async () => {
             try {

@@ -8,9 +8,7 @@ require_once __DIR__ . '/themes.php';
 require_once __DIR__ . '/validate.php';
 require_once __DIR__ . '/i18n.php';
 
-/* ------------------------------------------------------------------ */
-/*  Błędy i nagłówki bezpieczeństwa                                     */
-/* ------------------------------------------------------------------ */
+// Błędy i nagłówki bezpieczeństwa
 
 // Nigdy nie pokazuj użytkownikowi szczegółów błędów (ścieżek, zapytań SQL).
 ini_set('display_errors', '0');
@@ -66,9 +64,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-/* ------------------------------------------------------------------ */
-/*  Odpowiedzi                                                          */
-/* ------------------------------------------------------------------ */
+// Odpowiedzi
 
 function json_out(array $payload, int $code = 200): void
 {
@@ -115,9 +111,7 @@ function post_str(string $key, string $default = ''): string
     return trim((string) ($_POST[$key] ?? $default));
 }
 
-/* ------------------------------------------------------------------ */
-/*  Pracownik i uprawnienia                                             */
-/* ------------------------------------------------------------------ */
+// Pracownik i uprawnienia
 
 function grade_permission_flags(): array
 {
@@ -127,6 +121,7 @@ function grade_permission_flags(): array
         'add_employees', 'delete_employees', 'edit_employees',
         'add_grades', 'delete_grades', 'edit_grades',
         'edit_tables', 'manage_settings',
+        'view_stats', 'delete_stats',
     ];
 }
 
@@ -147,6 +142,8 @@ function grade_permission_labels(): array
         'delete_grades' => t('Usuwanie stanowisk'),
         'edit_tables' => t('Sala i stoliki'),
         'manage_settings' => t('Ustawienia i wygląd'),
+        'view_stats' => t('Podgląd statystyk'),
+        'delete_stats' => t('Usuwanie historii'),
     ];
 }
 
@@ -167,7 +164,7 @@ function current_employee(): ?array
     if (!$loaded) {
         $loaded = true;
         $stmt = db()->prepare(
-            'SELECT e.employee_id, e.employee_name, e.employee_surname, e.grade_id, e.language,
+            'SELECT e.employee_id, e.employee_name, e.employee_surname, e.grade_id, e.language, e.must_change_password,
                     g.grade_name, ' . grade_permission_sql('g') . '
              FROM employees e
              LEFT JOIN grades g ON g.grade_id = e.grade_id
@@ -220,6 +217,13 @@ function has_grade_management(array $employee): bool
 
 function default_panel_url(array $employee): string
 {
+    if (must_change_password($employee)) {
+        return 'client/config_panel/config_panel.php#employees';
+    }
+    // Kto ma dostęp do konfiguracji (np. pierwsze konto administratora), zaczyna od niej.
+    if (!empty($employee['config_access'])) {
+        return 'client/config_panel/config_panel.php';
+    }
     if (!empty($employee['waiter_access'])) {
         return 'client/waiter_panel/waiter_panel.php';
     }
@@ -233,6 +237,12 @@ function default_panel_url(array $employee): string
     return 'client/index.php';
 }
 
+/** Konto musi zmienić hasło, zanim zrobi cokolwiek innego (np. fabryczne „admin”). */
+function must_change_password(array $employee): bool
+{
+    return !empty($employee['must_change_password']) && !empty($employee['config_access']);
+}
+
 function require_login(): array
 {
     $employee = current_employee();
@@ -243,6 +253,19 @@ function require_login(): array
         }
         header('Location: ' . project_url('client/index.php'));
         exit();
+    }
+
+    // Do czasu zmiany hasła serwer przepuszcza tylko to, co potrzebne do jej wykonania.
+    if (must_change_password($employee)) {
+        $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+        $allowed = ['config_panel.php', 'get_config_data.php', 'change_password.php', 'sync.php', 'set_language.php'];
+        if (!in_array($script, $allowed, true)) {
+            if (is_ajax_request()) {
+                json_fail('Najpierw ustaw nowe hasło.', 403);
+            }
+            header('Location: ' . project_url('client/config_panel/config_panel.php') . '#employees');
+            exit();
+        }
     }
 
     // Zwolnij blokadę pliku sesji - inaczej równoległe żądania (odświeżanie
@@ -283,9 +306,7 @@ function require_setting_access(): array
     return require_json_access('manage_settings');
 }
 
-/* ------------------------------------------------------------------ */
-/*  Ustawienia, logo, adresy                                            */
-/* ------------------------------------------------------------------ */
+// Ustawienia, logo, adresy
 
 const LOGO_SETTING_KEY = 'restaurant_logo';
 
@@ -371,7 +392,7 @@ function restaurant_name(): string
 {
     $name = get_setting('restaurant_name');
 
-    return ($name === null || $name === '') ? 'Restauracja' : $name;
+    return ($name === null || $name === '') ? t('Moja restauracja') : $name;
 }
 
 /**
@@ -393,9 +414,7 @@ function project_url(string $relative = ''): string
     return $prefix . ltrim($relative, '/');
 }
 
-/* ------------------------------------------------------------------ */
-/*  Odświeżanie na żywo                                                 */
-/* ------------------------------------------------------------------ */
+// Odświeżanie na żywo
 
 /**
  * Zakresy: orders, menu, layout, staff, settings.
@@ -423,9 +442,7 @@ function sync_versions(): array
     return $out;
 }
 
-/* ------------------------------------------------------------------ */
-/*  Stoliki i rachunki                                                  */
-/* ------------------------------------------------------------------ */
+// Stoliki i rachunki
 
 /** Status stolika wynika z jego otwartych rachunków. */
 function refresh_table_status(int $tableId): void
@@ -444,7 +461,11 @@ function refresh_table_status(int $tableId): void
     $occ->execute([':id' => $tableId]);
     $occupied = $occ->fetchColumn();
 
-    $status = $occupied ? 'occupied' : 'free';
+    $dirty = db()->prepare('SELECT dirty_since FROM restaurant_tables WHERE table_id = :id');
+    $dirty->execute([':id' => $tableId]);
+    $isDirty = (bool) $dirty->fetchColumn();
+
+    $status = $occupied ? 'occupied' : ($isDirty ? 'dirty' : 'free');
     if ((int) $row['open_count'] > 0) {
         $status = 'occupied';
     } elseif ((int) $row['to_pay_count'] > 0) {
@@ -513,9 +534,7 @@ function log_kitchen(int $itemId, string $action, array $employee): void
     ]);
 }
 
-/* ------------------------------------------------------------------ */
-/*  Zajęcie stolika i rezerwacje                                        */
-/* ------------------------------------------------------------------ */
+// Zajęcie stolika i rezerwacje
 
 /** Ile minut przed rezerwacją można już przyjmować zamówienia. */
 const RESERVATION_LEAD_MIN = 15;
@@ -556,7 +575,7 @@ function release_table(int $tableId): void
 function ensure_table_can_order(int $tableId): void
 {
     $stmt = db()->prepare(
-        "SELECT t.occupied_since,
+        "SELECT t.occupied_since, t.dirty_since,
                 (SELECT COUNT(*) FROM table_sessions s WHERE s.table_id = t.table_id AND s.status IN ('open', 'to_pay')) AS bills
          FROM restaurant_tables t WHERE t.table_id = :id"
     );
@@ -570,6 +589,9 @@ function ensure_table_can_order(int $tableId): void
             seat_table($tableId);
         }
         return;
+    }
+    if ($t['dirty_since']) {
+        throw new RuntimeException('Stolik czeka na posprzątanie. Oznacz go jako posprzątany, zanim usadzisz gości.');
     }
 
     $stmt = db()->prepare(
@@ -588,9 +610,16 @@ function ensure_table_can_order(int $tableId): void
     throw new RuntimeException('Stolik jest wolny. Kliknij go na sali i wybierz „Zajmij stolik”.');
 }
 
-/* ------------------------------------------------------------------ */
-/*  Hierarchia uprawnień                                                */
-/* ------------------------------------------------------------------ */
+/** Czy stolik czeka na posprzątanie (po opłaceniu ostatniego rachunku). */
+function table_is_dirty(int $tableId): bool
+{
+    $stmt = db()->prepare('SELECT dirty_since FROM restaurant_tables WHERE table_id = :id');
+    $stmt->execute([':id' => $tableId]);
+
+    return (bool) $stmt->fetchColumn();
+}
+
+// Hierarchia uprawnień
 
 /**
  * Czy stanowisko ma wyłącznie uprawnienia, które posiada też $me.

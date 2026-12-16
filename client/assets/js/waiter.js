@@ -1,6 +1,4 @@
-/* ==========================================================================
-   Panel kelnera
-   ========================================================================== */
+// Panel kelnera
 (function () {
     'use strict';
 
@@ -29,6 +27,7 @@
         loaded: { floors: false, orders: false },
         seenPass: new Set(),
         occupied: {},                // table_id -> {since, reservation_id}
+        dirty: {},                   // table_id -> {since} (do posprzątania)
         reservations: [],            // dzisiejsze aktywne rezerwacje
         lead: 15,                    // minut przed rezerwacją, od kiedy można zamawiać
         screen: 'floor',
@@ -38,9 +37,6 @@
     function readLocal(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
     function writeLocal(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* tryb prywatny */ } }
 
-    /* ---------------------------------------------------------------- */
-    /*  Pomocnicze                                                        */
-    /* ---------------------------------------------------------------- */
 
     const allTables = () => S.floors.flatMap((f) => f.tables.map((t) => Object.assign({ floor_id: f.floor_id, floor_name: f.floor_name }, t)));
     const findTable = (id) => allTables().find((t) => t.table_id === id) || null;
@@ -72,6 +68,8 @@
         if (!ss.length) {
             if (S.occupied[tableId]) return waitingState(tableId);
             const nb = nextBooked(tableId);
+            // Po płatności stolik trzeba posprzątać, zanim usiądą kolejni goście.
+            if (S.dirty[tableId]) return { key: 'dirty', label: _t('Do posprzątania'), cls: 'st-dirty', since: S.dirty[tableId].since, res: nb && minsUntil(nb.starts_at) <= 120 ? nb : null };
             if (nb) {
                 const m = minsUntil(nb.starts_at);
                 if (m <= S.lead) return { key: 'arriving', label: m > 0 ? _t('Rezerwacja za {0} min', [m]) : _t('Goście z rezerwacji'), cls: 'st-reserved st-arriving', res: nb };
@@ -134,9 +132,7 @@
         return S.localView === 'grid' || S.localView === 'plan' ? S.localView : S.floorView;
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Ładowanie danych                                                  */
-    /* ---------------------------------------------------------------- */
+    // Ładowanie danych
 
     async function loadFloors() {
         const res = await api.get('get_floors.php');
@@ -171,6 +167,8 @@
         S.items = res.items || [];
         S.occupied = {};
         (res.occupied || []).forEach((o) => { S.occupied[o.table_id] = o; });
+        S.dirty = {};
+        (res.dirty || []).forEach((d) => { S.dirty[d.table_id] = d; });
         S.reservations = res.reservations || [];
         S.lead = res.lead_minutes || 15;
         renderResCount();
@@ -229,7 +227,6 @@
             }
             S.activeBill = S.bills.length ? S.bills[S.bills.length - 1].session_id : 'new';
             if (resetActive) {
-                // preferuj otwarty rachunek
                 const open = S.bills.filter((b) => b.status === 'open');
                 if (open.length) S.activeBill = open[open.length - 1].session_id;
             }
@@ -238,9 +235,7 @@
         renderTicket();
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Sala                                                              */
-    /* ---------------------------------------------------------------- */
+    // Sala
 
     function renderFloorSwitch() {
         const box = $('#floor-switch');
@@ -323,6 +318,7 @@
         if (st.key === 'ready') sub = _t('gotowe {0}', [st.ready]);
         else if (st.key === 'topay') sub = _t('do zapłaty');
         else if (st.key === 'occupied') sub = ago(oldestOpen(t.table_id));
+        else if (st.key === 'dirty') sub = (t.w >= 3 && !(t.rot % 90) ? _t('sprzątanie ') : '') + ago(st.since);
         else if (st.key === 'waiting') sub = (t.w >= 3 && !(t.rot % 90) ? _t('czeka ') : '') + ago(oldestOpen(t.table_id)); // na małym/obróconym stoliku sam czas
         else if (st.res) sub = _t('rez. {0}', [hhmm(st.res.starts_at)]);
         else if (st.later) sub = _t('{0} os. · {1}', [t.chairs, hhmm(st.later.starts_at)]);
@@ -365,7 +361,6 @@
                     old.replaceWith(card);
                 } else {
                     old.classList.toggle('is-current', S.tableId === t.table_id);
-                    // odśwież licznik czasu bez przebudowy
                     const time = old.querySelector('.tc-time');
                     const fresh = card.querySelector('.tc-time');
                     if (time && fresh) time.textContent = fresh.textContent;
@@ -377,7 +372,6 @@
             }
         });
         existing.forEach((el, key) => { if (!seen.has(key)) el.remove(); });
-        // zachowaj kolejność
         floor.tables.forEach((t) => {
             const el = grid.querySelector(`[data-key="${t.table_id}"]`);
             if (el) grid.appendChild(el);
@@ -388,7 +382,7 @@
         const st = tableState(t.table_id);
         const ss = sessionsFor(t.table_id);
         const total = ss.reduce((a, s) => a + Number(s.total), 0);
-        const since = oldestOpen(t.table_id);
+        const since = st.key === 'dirty' ? st.since : oldestOpen(t.table_id);
 
         const card = h('button.table-card', {
             type: 'button',
@@ -399,7 +393,7 @@
                 h('span.tc-num', String(t.table_number)),
                 ss.length > 1 ? h('span.tc-bills', { title: _t('Liczba rachunków') }, icon('receipt'), String(ss.length)) : null
             ),
-            h('div.tc-status', h('span.dot'), st.label + (st.ready ? ' · ' + st.ready : '')),
+            h('div.tc-status', h('span.dot'), st.key === 'dirty' ? icon('broom') : null, st.label + (st.ready ? ' · ' + st.ready : '')),
             (st.res || st.later) ? h('div.tc-res', icon('calendar-days'), ' ' + hhmm((st.res || st.later).starts_at) + ' · ' + (st.res || st.later).guest_last + ' (' + (st.res || st.later).guests + ')') : null,
             h('div.tc-foot',
                 h('span', icon('user-group'), ' ' + t.chairs),
@@ -411,9 +405,7 @@
         return card;
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Wydawka (prawy panel sali)                                        */
-    /* ---------------------------------------------------------------- */
+    // Wydawka (prawy panel sali)
 
     function renderPass() {
         const ready = S.items.filter((i) => i.item_status === 'ready');
@@ -472,10 +464,11 @@
         const open = S.sessions.length;
         const busyTables = allTables().filter((t) => isBusyNow(t.table_id)).length;
         const waitingTables = allTables().filter((t) => tableState(t.table_id).key === 'waiting').length;
+        const dirtyTables = allTables().filter((t) => tableState(t.table_id).key === 'dirty').length;
         const kitchen = S.items.filter((i) => i.item_status !== 'ready').reduce((a, i) => a + i.quantity, 0);
         const stats = $('#pass-stats');
         stats.textContent = '';
-        [[_t('Zajęte stoliki'), busyTables + ' / ' + allTables().length], [_t('Czekają na zamówienie'), String(waitingTables)], [_t('Otwarte rachunki'), String(open)], [_t('W kuchni'), String(kitchen)]]
+        [[_t('Zajęte stoliki'), busyTables + ' / ' + allTables().length], [_t('Czekają na zamówienie'), String(waitingTables)], [_t('Do posprzątania'), String(dirtyTables)], [_t('Otwarte rachunki'), String(open)], [_t('W kuchni'), String(kitchen)]]
             .forEach(([k, v]) => stats.appendChild(h('div.stat', h('span', k), h('b.num', v))));
     }
 
@@ -489,9 +482,7 @@
         }
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Menu przy stoliku                                                 */
-    /* ---------------------------------------------------------------- */
+    // Menu przy stoliku
 
     function openTableMenu(tableId, el) {
         if (S.pop && S.pop.tableId === tableId) { closePop(); return; }
@@ -549,11 +540,12 @@
         const minsToRes = nb ? minsUntil(nb.starts_at) : null;
         const hasItems = ss.some((x) => x.lines > 0);
         const todays = reservationsFor(tid);
+        const dirty = !occupied && !!S.dirty[tid];
 
         box.appendChild(h('div.tp-head',
             h('span.pt-num', String(t.table_number)),
             h('div.tp-title', h('b', _t('Stolik {0}', [t.table_number])), h('span.faint', t.floor_name + ' · ' + t.chairs + ' ' + plural(t.chairs, 'miejsce', 'miejsca', 'miejsc'))),
-            h('span.badge.' + ({ free: 'x', waiting: 'badge-wait', occupied: 'badge-info', ready: 'badge-ok', topay: 'badge-warn', reserved: 'badge-accent', arriving: 'badge-accent' }[st.key] || 'x'), st.key === 'waiting' ? _t('Czeka') : st.label),
+            h('span.badge.' + ({ free: 'x', waiting: 'badge-wait', occupied: 'badge-info', ready: 'badge-ok', topay: 'badge-warn', reserved: 'badge-accent', arriving: 'badge-accent', dirty: 'badge-dirty' }[st.key] || 'x'), st.key === 'waiting' ? _t('Czeka') : st.label),
             h('button.icon-btn.icon-btn-sm', { type: 'button', 'aria-label': _t('Zamknij'), onclick: closePop }, icon('xmark'))
         ));
 
@@ -567,8 +559,9 @@
                 h('div.tp-res-meta.muted', icon('user-group'), ' ' + showRes.guests + ' · ', icon('phone'), ' ' + showRes.phone),
                 showRes.note ? h('div.tp-res-note', icon('comment'), ' ' + showRes.note) : null,
                 !isSeated && !occupied ? h('div.tp-res-acts',
-                    h('button.btn.btn-sm' + (minsToRes <= S.lead ? '.btn-primary' : ''), {
+                    h('button.btn.btn-sm' + (minsToRes <= S.lead && !dirty ? '.btn-primary' : ''), {
                         type: 'button',
+                        disabled: dirty,
                         onclick: () => seat(tid, showRes.reservation_id),
                         title: minsToRes > S.lead ? _t('Goście z rezerwacji przyszli wcześniej') : '',
                     }, icon('chair'), minsToRes > S.lead ? _t('Przyszli wcześniej — usadź') : _t('Goście przyszli — usadź')),
@@ -578,7 +571,13 @@
         }
 
         const acts = h('div.tp-acts');
-        if (occupied) {
+        if (dirty) {
+            acts.appendChild(h('div.tp-dirty',
+                icon('broom'),
+                h('div', h('b', _t('Stolik do posprzątania')), h('span.muted', _t('Goście zapłacili o {0}. Usadzanie jest zablokowane, dopóki stolik nie zostanie posprzątany.', [UI.timeOf(S.dirty[tid].since)])))
+            ));
+            acts.appendChild(h('button.btn.btn-ok.btn-block', { type: 'button', onclick: (e) => clean(tid, e.currentTarget) }, icon('check'), _t('Posprzątane')));
+        } else if (occupied) {
             acts.appendChild(h('button.btn.btn-primary.btn-block', { type: 'button', onclick: () => { closePop(); openTable(tid); } },
                 icon(ss.length ? 'receipt' : 'utensils'), ss.length ? _t('Rachunki i zamówienia{0}', [ss.length > 1 ? ' (' + ss.length + ')' : '']) : _t('Dodaj zamówienie')));
             acts.appendChild(h('button.btn.btn-block', {
@@ -605,6 +604,14 @@
             icon('calendar-days'), todays.length ? _t('Dziś {0} {1} na tym stoliku', [todays.length, plural(todays.length, 'rezerwacja', 'rezerwacje', 'rezerwacji')]) : _t('Rezerwacje tego stolika'), icon('chevron-right')));
 
         placePop();
+    }
+
+    async function clean(tableId, btn) {
+        if (btn) btn.disabled = true;
+        try {
+            await act('clean_table.php', { table_id: tableId });
+            await loadOrders();
+        } catch (e) { if (btn) btn.disabled = false; }
     }
 
     async function seat(tableId, reservationId) {
@@ -637,9 +644,7 @@
     window.addEventListener('resize', () => placePop());
     document.addEventListener('scroll', () => placePop(), true);
 
-    /* ---------------------------------------------------------------- */
-    /*  Rezerwacje (ekran)                                                */
-    /* ---------------------------------------------------------------- */
+    // Rezerwacje (ekran)
 
     function openReservations(opts = {}) {
         switchScreen('res');
@@ -655,9 +660,7 @@
         el.textContent = String(upcoming);
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Ekran stolika                                                     */
-    /* ---------------------------------------------------------------- */
+    // Ekran stolika
 
     function openTable(tableId, sessionId) {
         S.tableId = tableId;
@@ -753,7 +756,7 @@
         } catch (e) { /* toast pokazany */ }
     }
 
-    /* ---------- Menu ---------- */
+    /* Menu */
 
     function renderMenu(animate = false) {
         const cats = $('#menu-cats');
@@ -831,7 +834,7 @@
         renderMenu();
     }
 
-    /* ---------- Rachunek (prawy panel) ---------- */
+    /* Rachunek (prawy panel) */
 
     function renderTicket() {
         const box = $('#ticket');
@@ -843,7 +846,6 @@
         const lines = cart();
         const locked = bill && bill.status === 'to_pay';
 
-        // Nagłówek
         const head = h('div.tk-head',
             h('div.tk-title',
                 h('h2', bill ? billName(bill, idx) : _t('Nowy rachunek')),
@@ -860,7 +862,6 @@
         const scroll = h('div.tk-scroll');
         box.appendChild(scroll);
 
-        // Pozycje już zamówione
         if (bill && bill.items.length) {
             const sent = h('div.tk-sec', h('div.tk-sec-title', h('span', _t('Zamówione')), h('span.faint', bill.count + ' ' + plural(bill.count, 'pozycja', 'pozycje', 'pozycji'))));
             let lastOrder = null;
@@ -876,7 +877,6 @@
             scroll.appendChild(h('div.empty.tk-empty', h('div.empty-icon', icon('receipt')), h('h3', _t('Rachunek jest pusty')), h('p', _t('Wybierz dania z menu po lewej.'))));
         }
 
-        // Koszyk
         if (lines.length) {
             const sec = h('div.tk-sec.tk-cart', h('div.tk-sec-title', h('span', _t('Nowe — jeszcze nie wysłane')), h('button.btn.btn-ghost.btn-sm', { type: 'button', onclick: async () => {
                 if (!(await confirm(_t('Wyczyścić koszyk?'), _t('Niewysłane pozycje zostaną usunięte.'), { ok: _t('Wyczyść'), kind: 'danger' }))) return;
@@ -888,7 +888,6 @@
             scroll.appendChild(h('div.empty.tk-empty', h('div.empty-icon', icon('hand-pointer')), h('h3', _t('Wybierz dania')), h('p', _t('Kliknij danie w menu, aby dodać je do zamówienia.'))));
         }
 
-        // Stopka
         const cartSum = lines.reduce((a, l) => a + (dish(l.dish_id) ? Number(dish(l.dish_id).dish_price) * l.quantity : 0), 0);
         const billSum = bill ? Number(bill.total) : 0;
         const foot = h('div.tk-foot');
@@ -1005,7 +1004,7 @@
         );
     }
 
-    /* ---------- Akcje rachunku ---------- */
+    /* Akcje rachunku */
 
     async function sendOrder(btn) {
         const lines = cart().filter((l) => dish(l.dish_id));
@@ -1059,8 +1058,8 @@
         });
         if (!ok) return;
         try {
-            await act('pay_session.php', { session_id: bill.session_id }, { quiet: true });
-            toast(_t('Opłacono {0}.', [money(bill.total)]), 'ok');
+            const res = await act('pay_session.php', { session_id: bill.session_id }, { quiet: true });
+            toast(res && res.table_freed ? _t('Opłacono {0}. Stolik czeka na posprzątanie.', [money(bill.total)]) : _t('Opłacono {0}.', [money(bill.total)]), 'ok');
             const remaining = S.bills.filter((b) => b.session_id !== bill.session_id);
             if (!remaining.length) {
                 closeTable();
@@ -1153,9 +1152,7 @@
         } catch (e) { /* */ }
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Historia                                                          */
-    /* ---------------------------------------------------------------- */
+    // Historia
 
     async function openHistory() {
         const list = h('div.history-list', h('div.loading-row', icon('circle-notch', 'spin'), _t('Wczytuję…')));
@@ -1235,9 +1232,7 @@
         }
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Start                                                             */
-    /* ---------------------------------------------------------------- */
+    // Start
 
     function bind() {
         $('#btn-back').addEventListener('click', () => closeTable());
@@ -1264,7 +1259,6 @@
             if (e.key === 'Escape' && S.tableId && !document.querySelector('.modal-root')) closeTable();
             if (e.key === '/' && S.tableId && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); $('#menu-search').focus(); }
         });
-        // liczniki czasu na kartach stolików
         setInterval(() => { if (!S.tableId) { renderFloor(false); renderPop(); } }, 30000);
     }
 

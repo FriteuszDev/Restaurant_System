@@ -156,6 +156,7 @@ function render_boot(array $employee, array $extra = []): void
         'restaurant' => restaurant_name(),
         'lang' => current_language(),
         'langOwn' => (string) ($employee['language'] ?? ''),
+        'mustChangePassword' => must_change_password($employee),
         'fonts' => array_column(theme_list_for_js(), 'font_url', 'id'),
     ], $extra);
 

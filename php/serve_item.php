@@ -1,5 +1,4 @@
 <?php
-/** Kelner odebrał gotowe danie z wydawki. */
 require_once __DIR__ . '/auth.php';
 
 require_ajax_post();

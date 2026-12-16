@@ -43,7 +43,7 @@ if (!is_array($layoutIn) || !is_array($tablesIn)) {
     json_fail('Nieprawidłowe dane planu.');
 }
 
-/* ---- Obrys i elementy ---- */
+/* Obrys i elementy */
 $cols = max(10, min(MAX_COLS, (int) ($layoutIn['cols'] ?? 40)));
 $rows = max(10, min(MAX_ROWS, (int) ($layoutIn['rows'] ?? 28)));
 
@@ -78,7 +78,7 @@ foreach (array_slice(is_array($layoutIn['items'] ?? null) ? $layoutIn['items'] :
 
 $layoutJson = json_encode(['v' => 1, 'cols' => $cols, 'rows' => $rows, 'cells' => $cells, 'items' => $items], JSON_UNESCAPED_UNICODE);
 
-/* ---- Stoliki ---- */
+/* Stoliki */
 if (count($tablesIn) > 400) {
     json_fail('Za dużo stolików na jednym piętrze (max 400).');
 }

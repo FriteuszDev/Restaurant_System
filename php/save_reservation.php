@@ -1,5 +1,4 @@
 <?php
-/** Nowa rezerwacja albo edycja istniejącej. */
 require_once __DIR__ . '/auth.php';
 
 require_ajax_post();

@@ -1,5 +1,4 @@
 <?php
-/** Kucharz bierze danie do przygotowania. */
 require_once __DIR__ . '/auth.php';
 
 require_ajax_post();

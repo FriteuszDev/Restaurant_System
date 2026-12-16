@@ -1,5 +1,4 @@
 <?php
-/** Goście usiedli przy stoliku (bez rezerwacji albo z rezerwacją). */
 require_once __DIR__ . '/auth.php';
 
 require_ajax_post();
@@ -12,6 +11,10 @@ $stmt = db()->prepare('SELECT table_id FROM restaurant_tables WHERE table_id = :
 $stmt->execute([':id' => $tableId]);
 if (!$stmt->fetch()) {
     json_fail('Stolik nie istnieje.', 404);
+}
+
+if (table_is_dirty($tableId)) {
+    json_fail('Stolik czeka na posprzątanie. Oznacz go jako posprzątany, zanim usadzisz gości.', 409);
 }
 
 if ($resId > 0) {

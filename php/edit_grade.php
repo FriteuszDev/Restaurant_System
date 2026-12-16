@@ -1,5 +1,4 @@
 <?php
-/** Zmiana nazwy i/lub uprawnień stanowiska. */
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/grade_common.php';
 

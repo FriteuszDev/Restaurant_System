@@ -30,3 +30,11 @@ RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .pl .py .cgi .sh
         Require all denied
     </FilesMatch>
 </IfModule>
+
+# SVG (flagi) otwarte bezpośrednio: żadnych skryptów ani zewnętrznych zasobów.
+<IfModule mod_headers.c>
+    <FilesMatch "(?i)\.svg$">
+        Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'"
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+</IfModule>

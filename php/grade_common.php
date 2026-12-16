@@ -10,6 +10,7 @@ function config_sub_flags(): array
         'add_employees', 'delete_employees', 'edit_employees',
         'add_grades', 'delete_grades', 'edit_grades',
         'edit_tables', 'manage_settings',
+        'view_stats', 'delete_stats',
     ];
 }
 
@@ -25,6 +26,10 @@ function read_grade_flags(array $me): array
         $flags[$flag] = !empty($raw[$flag]) ? 1 : 0;
     }
 
+    // Usuwanie historii bez jej podglądu nie ma sensu.
+    if ($flags['delete_stats'] === 1) {
+        $flags['view_stats'] = 1;
+    }
     if (array_sum(array_intersect_key($flags, array_flip(config_sub_flags()))) > 0) {
         $flags['config_access'] = 1;
     }

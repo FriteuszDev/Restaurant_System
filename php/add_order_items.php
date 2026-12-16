@@ -31,7 +31,11 @@ foreach ($items as $item) {
 }
 $dishIds = array_values(array_unique($dishIds));
 $ph = implode(',', array_fill(0, count($dishIds), '?'));
-$stmt = db()->prepare("SELECT dish_id, dish_name, dish_price FROM menu WHERE dish_id IN ($ph)");
+$stmt = db()->prepare(
+    "SELECT m.dish_id, m.dish_name, m.dish_price, c.category_name
+     FROM menu m LEFT JOIN menu_categories c ON c.category_id = m.category_id
+     WHERE m.dish_id IN ($ph)"
+);
 $stmt->execute($dishIds);
 $dishes = [];
 foreach ($stmt->fetchAll() as $row) {
@@ -66,8 +70,8 @@ try {
     $orderId = (int) $pdo->lastInsertId();
 
     $insert = $pdo->prepare(
-        "INSERT INTO order_items (order_id, dish_id, dish_name, dish_price, quantity, note, item_status)
-         VALUES (:order_id, :dish_id, :dish_name, :dish_price, :quantity, :note, 'new')"
+        "INSERT INTO order_items (order_id, dish_id, dish_name, dish_price, category_name, quantity, note, item_status)
+         VALUES (:order_id, :dish_id, :dish_name, :dish_price, :category_name, :quantity, :note, 'new')"
     );
     foreach ($items as $item) {
         $dishId = (int) $item['dish_id'];
@@ -77,6 +81,7 @@ try {
             ':dish_id' => $dishId,
             ':dish_name' => $dishes[$dishId]['dish_name'],
             ':dish_price' => $dishes[$dishId]['dish_price'],
+            ':category_name' => $dishes[$dishId]['category_name'],
             ':quantity' => (int) $item['quantity'],
             ':note' => $note === '' ? null : $note,
         ]);

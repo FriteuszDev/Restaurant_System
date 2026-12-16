@@ -1,15 +1,10 @@
-/* ==========================================================================
-   core.js - wspólne narzędzia wszystkich paneli
-   API, toasty, okna dialogowe, odświeżanie na żywo, motyw, zegar.
-   ========================================================================== */
+// Wspólne narzędzia paneli: DOM, API, toasty, okna dialogowe, odświeżanie na żywo, motyw.
 (function () {
     'use strict';
 
     const APP = window.APP || {};
 
-    /* ---------------------------------------------------------------- */
-    /*  DOM                                                               */
-    /* ---------------------------------------------------------------- */
+    // DOM
 
     /**
      * h('div.card#id', {onclick, dataset, style, ...attrs}, ...children)
@@ -32,7 +27,7 @@
                 if (v === null || v === undefined || v === false) continue;
                 if (k === 'class') el.className += (el.className ? ' ' : '') + v;
                 else if (k === 'dataset') Object.assign(el.dataset, v);
-                else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+                else if (k === 'style' && typeof v === 'object') setStyle(el, v);
                 else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2), v);
                 else if (k === 'text') el.textContent = v;
                 else if (k in el && typeof v !== 'string') el[k] = v;
@@ -42,6 +37,15 @@
 
         append(el, children);
         return el;
+    }
+
+    /** Style z obiektu; zmienne CSS (--nazwa) wymagają setProperty. */
+    function setStyle(el, obj) {
+        for (const [k, v] of Object.entries(obj)) {
+            if (v === null || v === undefined) continue;
+            if (k.startsWith('--')) el.style.setProperty(k, String(v));
+            else el.style[k] = v;
+        }
     }
 
     function append(el, children) {
@@ -58,12 +62,28 @@
     const $ = (sel, root) => (root || document).querySelector(sel);
     const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
-    /* ---------------------------------------------------------------- */
-    /*  Formatowanie                                                      */
-    /* ---------------------------------------------------------------- */
+    // Formatowanie
 
-    const moneyFmt = new Intl.NumberFormat(I18N.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const money = (v) => _t('{0} zł', [moneyFmt.format(Number(v) || 0)]);
+    // Waluta restauracji (php/currency.php). Symbol i zapis kwoty dobiera przeglądarka
+    // do języka, np. „12,50 zł”, „$12.50”, „¥1,200”, „12,50 €”.
+    const CUR = (I18N.currency && I18N.currency.code) ? I18N.currency : { code: 'PLN', digits: 2, auto: true };
+    const moneyFmt = (() => {
+        const digits = Number(CUR.digits) >= 0 ? Number(CUR.digits) : 2;
+        const base = { style: 'currency', currency: CUR.code, minimumFractionDigits: digits, maximumFractionDigits: Math.max(digits, 2) };
+        for (const currencyDisplay of ['narrowSymbol', 'symbol']) {
+            try { return new Intl.NumberFormat(I18N.locale, Object.assign({ currencyDisplay }, base)); } catch (e) { /* starsza przeglądarka */ }
+        }
+        const plain = new Intl.NumberFormat(I18N.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return { format: (v) => plain.format(v) + ' ' + CUR.code };
+    })();
+    const money = (v) => moneyFmt.format(Number(v) || 0);
+    const currency = Object.freeze({
+        code: CUR.code,
+        auto: !!CUR.auto,
+        symbol: (() => {
+            try { return (moneyFmt.formatToParts(1).find((p) => p.type === 'currency') || {}).value || CUR.code; } catch (e) { return CUR.code; }
+        })(),
+    });
 
     function parseDate(s) {
         if (!s) return null;
@@ -111,9 +131,7 @@
         return (APP.base || '') + String(path).replace(/^\/+/, '');
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  API                                                               */
-    /* ---------------------------------------------------------------- */
+    // API
 
     async function request(endpoint, { method = 'GET', data = null, form = null, query = null } = {}) {
         let url = (APP.api || '../../php/') + endpoint;
@@ -180,9 +198,7 @@
         }
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Toasty                                                            */
-    /* ---------------------------------------------------------------- */
+    // Toasty
 
     let toastHost = null;
     function toast(message, kind = 'info', { duration = 3800, html = null } = {}) {
@@ -211,9 +227,7 @@
         if (e.reason && !e.reason.status) console.warn(e.reason);
     });
 
-    /* ---------------------------------------------------------------- */
-    /*  Okna dialogowe                                                    */
-    /* ---------------------------------------------------------------- */
+    // Okna dialogowe
 
     const openModals = [];
 
@@ -256,7 +270,7 @@
                 }, 150);
                 resolve(value);
             };
-            const api = { close, dismiss, root, content };
+            const api = { close, dismiss, root, content, dismissable };
 
             const head = h('div.modal-head',
                 h('h2', title || ''),
@@ -319,7 +333,7 @@
         const top = openModals[openModals.length - 1];
         if (e.key === 'Escape') {
             e.preventDefault();
-            top.dismiss();
+            if (top.dismissable) top.dismiss();
         }
         if (e.key === 'Enter' && !e.shiftKey && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON') {
             const primary = top.content.querySelector('.modal-foot .btn-primary, .modal-foot .btn-danger, .modal-foot .btn-ok');
@@ -362,9 +376,7 @@
         });
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Walidacja formularzy (te same zasady sprawdza serwer)             */
-    /* ---------------------------------------------------------------- */
+    // Walidacja formularzy (te same zasady sprawdza serwer)
 
     const NAME_RE = /^\p{L}[\p{L} '\-.]{1,49}$/u;
 
@@ -380,7 +392,7 @@
         required: (v, label) => (String(v || '').trim() ? null : _t('Uzupełnij pole „{0}”.', [label])),
         name: (v, label) => (NAME_RE.test(String(v || '').trim()) ? null : _t('{0}: 2-50 liter (dozwolone spacja, myślnik i apostrof).', [label])),
         phone: (v) => (/^[0-9 +\-()]*$/.test(v || '') && phoneDigits(v).length === 9 ? null : _t('Numer telefonu musi mieć dokładnie 9 cyfr (np. 600 100 200).')),
-        price: (v) => (/^\d{1,5}([.,]\d{1,2})?$/.test(String(v || '').replace(/\s/g, '')) ? null : _t('Cena: od 0 do 99 999,99 zł, najwyżej 2 miejsca po przecinku (np. 24,50).')),
+        price: (v) => (/^\d{1,7}([.,]\d{1,2})?$/.test(String(v || '').replace(/\s/g, '')) ? null : _t('Cena: od 0 do 9 999 999,99, najwyżej 2 miejsca po przecinku (np. 24,50).')),
         label: (v, label, min = 2, max = 50) => {
             const t = String(v || '').trim();
             if (t.length < min || t.length > max) return _t('{0}: od {1} do {2} znaków.', [label, min, max]);
@@ -451,16 +463,16 @@
         return input;
     }
 
-    /** Pole ceny: cyfry i jeden przecinek, maks. 5 cyfr przed i 2 po przecinku. */
+    /** Pole ceny: cyfry i jeden przecinek, maks. 7 cyfr przed i 2 po przecinku. */
     function bindPrice(input) {
         input.inputMode = 'decimal';
-        input.maxLength = 8;
+        input.maxLength = 10;
         input.addEventListener('input', () => {
             let v = input.value.replace(/\./g, ',').replace(/[^\d,]/g, '');
             const i = v.indexOf(',');
             if (i !== -1) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/,/g, '').slice(0, 2);
             const [a, b] = v.split(',');
-            input.value = a.slice(0, 5) + (b !== undefined ? ',' + b : '');
+            input.value = a.slice(0, 7) + (b !== undefined ? ',' + b : '');
         });
         return input;
     }
@@ -486,9 +498,7 @@
         return input;
     }
 
-    /* ---------------------------------------------------------------- */
-    /*  Odświeżanie na żywo                                               */
-    /* ---------------------------------------------------------------- */
+    // Odświeżanie na żywo
 
     const Live = (() => {
         const handlers = {};           // scope -> [fn]
@@ -534,6 +544,11 @@
                 // chyba że strona ma niewysłane dane (np. koszyk kelnera) - wtedy przy następnej okazji.
                 if (res.lang && res.lang !== I18N.lang && !(window.RS_busy && window.RS_busy())) {
                     toast(_t('Zmieniono język - odświeżam stronę.'), 'info');
+                    setTimeout(() => window.location.reload(), 1200);
+                    return;
+                }
+                if (res.currency && res.currency !== currency.code && !(window.RS_busy && window.RS_busy())) {
+                    toast(_t('Zmieniono walutę - odświeżam stronę.'), 'info');
                     setTimeout(() => window.location.reload(), 1200);
                     return;
                 }
@@ -584,9 +599,7 @@
         return { on, start, poke, setOnline };
     })();
 
-    /* ---------------------------------------------------------------- */
-    /*  Motyw                                                             */
-    /* ---------------------------------------------------------------- */
+    // Motyw
 
     const Theme = {
         apply(id) {
@@ -611,9 +624,7 @@
         },
     };
 
-    /* ---------------------------------------------------------------- */
-    /*  Dźwięk powiadomienia (bez plików - WebAudio)                      */
-    /* ---------------------------------------------------------------- */
+    // Dźwięk powiadomienia (bez plików - WebAudio)
 
     let audioCtx = null;
     function chime() {
@@ -641,9 +652,7 @@
         } else if (audioCtx.state === 'suspended') audioCtx.resume();
     }, { once: false, passive: true });
 
-    /* ---------------------------------------------------------------- */
-    /*  Zegar + nazwa restauracji na żywo                                 */
-    /* ---------------------------------------------------------------- */
+    // Zegar + nazwa restauracji na żywo
 
     function startClock() {
         const el = document.getElementById('clock');
@@ -697,15 +706,13 @@
 
     window.UI = {
         h, icon, $, $$, append,
-        money, parseDate, minutesSince, ago, timeOf, dateTimeOf, plural, normalize, asset, serverNow,
+        money, currency, parseDate, minutesSince, ago, timeOf, dateTimeOf, plural, normalize, asset, serverNow,
         api, act, toast, modal, confirm: confirmDialog, prompt: promptDialog,
         check, validate, invalid, bindPhone, bindPrice, bindName, bindLabel,
         Live, Theme, chime, flip,
     };
 
-    /* ---------------------------------------------------------------- */
-    /*  Język interfejsu (klik w swoje imię w górnym pasku)               */
-    /* ---------------------------------------------------------------- */
+    // Język interfejsu (klik w swoje imię w górnym pasku)
     function languageName(code) {
         const l = (I18N.languages || []).find((x) => x.code === code);
         return l ? l.native : code;
